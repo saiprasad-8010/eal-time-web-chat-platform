@@ -1,4 +1,6 @@
 <?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 
 //insert_chat.php
 
@@ -14,8 +16,8 @@ $data = array(
 );
 
 $query = "
-INSERT INTO chat_message 
-(to_user_id, from_user_id, chat_message, status) 
+INSERT INTO chat_message
+(to_user_id, from_user_id, chat_message, status)
 VALUES (:to_user_id, :from_user_id, :chat_message, :status)
 ";
 

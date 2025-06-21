@@ -1,14 +1,16 @@
 <?php
 
 //fetch_user.php
+// ini_set('display_errors', 1);
+// error_reporting(E_ALL);
 
 include('database_connection.php');
 
 session_start();
 
 $query = "
-SELECT * FROM login 
-WHERE user_id != '".$_SESSION['user_id']."' 
+SELECT * FROM login
+WHERE user_id != '".$_SESSION['user_id']."'
 ";
 
 $statement = $connect->prepare($query);
@@ -50,7 +52,6 @@ foreach($result as $row)
 }
 
 $output .= '</table>';
-
 echo $output;
 
 ?>

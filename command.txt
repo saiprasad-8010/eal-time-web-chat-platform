@@ -1,1 +1,58 @@
 CREATE DATABASE chat CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+LOGIN TABLE ********
+
+CREATE TABLE `login` (
+  `user_id` INT NOT NULL AUTO_INCREMENT,
+  `username` VARCHAR(100) NOT NULL,
+  `password` VARCHAR(255) NOT NULL,
+  PRIMARY KEY (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ login_details TABLE
+
+ DEMO COMMAND
+CREATE TABLE `login_details` (
+  `login_details_id` INT NOT NULL AUTO_INCREMENT,
+  `user_id` INT NOT NULL,
+  `last_activity` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `is_type` ENUM('yes', 'no') DEFAULT 'no',
+  PRIMARY KEY (`login_details_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ ACTUAL  COMMAND ************
+
+CREATE TABLE `login_details` (
+  `login_details_id` INT NOT NULL AUTO_INCREMENT,
+  `user_id` INT NOT NULL,
+  `last_activity` DATETIME NOT NULL,
+  PRIMARY KEY (`login_details_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+chat_message TABLE ************
+
+CREATE TABLE `chat_message` (
+  `chat_message_id` INT NOT NULL AUTO_INCREMENT,
+  `to_user_id` INT NOT NULL,
+  `from_user_id` INT NOT NULL,
+  `chat_message` TEXT NOT NULL,
+  `timestamp` DATETIME NOT NULL,
+  PRIMARY KEY (`chat_message_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+
+ALTER TABLE login_details
+MODIFY last_activity DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
+ALTER TABLE chat_message
+ADD COLUMN status TINYINT(1) NOT NULL DEFAULT 1;
+
+ALTER TABLE login_details
+ADD COLUMN is_type VARCHAR(10) NOT NULL DEFAULT 'no';
+
+ALTER TABLE chat_message
+MODIFY COLUMN timestamp TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
+ALTER TABLE chat_message MODIFY to_user_id INT NOT NULL DEFAULT 0;
+

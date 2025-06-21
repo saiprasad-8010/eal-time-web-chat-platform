@@ -1,6 +1,9 @@
 <?php
 
-//group_chat.php
+//group_chat.
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
 
 include('database_connection.php');
 
@@ -15,8 +18,8 @@ if($_POST["action"] == "insert_data")
 	);
 
 	$query = "
-	INSERT INTO chat_message 
-	(from_user_id, chat_message, status) 
+	INSERT INTO chat_message
+	(from_user_id, chat_message, status)
 	VALUES (:from_user_id, :chat_message, :status)
 	";
 

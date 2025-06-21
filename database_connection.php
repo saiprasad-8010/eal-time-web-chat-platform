@@ -9,9 +9,9 @@ date_default_timezone_set('Asia/Kolkata');
 function fetch_user_last_activity($user_id, $connect)
 {
 	$query = "
-	SELECT * FROM login_details 
-	WHERE user_id = '$user_id' 
-	ORDER BY last_activity DESC 
+	SELECT * FROM login_details
+	WHERE user_id = '$user_id'
+	ORDER BY last_activity DESC
 	LIMIT 1
 	";
 	$statement = $connect->prepare($query);
@@ -26,11 +26,11 @@ function fetch_user_last_activity($user_id, $connect)
 function fetch_user_chat_history($from_user_id, $to_user_id, $connect)
 {
 	$query = "
-	SELECT * FROM chat_message 
-	WHERE (from_user_id = '".$from_user_id."' 
-	AND to_user_id = '".$to_user_id."') 
-	OR (from_user_id = '".$to_user_id."' 
-	AND to_user_id = '".$from_user_id."') 
+	SELECT * FROM chat_message
+	WHERE (from_user_id = '".$from_user_id."'
+	AND to_user_id = '".$to_user_id."')
+	OR (from_user_id = '".$to_user_id."'
+	AND to_user_id = '".$from_user_id."')
 	ORDER BY timestamp DESC
 	";
 	$statement = $connect->prepare($query);
@@ -54,7 +54,7 @@ function fetch_user_chat_history($from_user_id, $to_user_id, $connect)
 				$chat_message = $row['chat_message'];
 				$user_name = '<button type="button" class="btn btn-danger btn-xs remove_chat" id="'.$row['chat_message_id'].'">x</button>&nbsp;<b class="text-success">You</b>';
 			}
-			
+
 
 			$dynamic_background = 'background-color:#ffe6e6;';
 		}
@@ -83,10 +83,10 @@ function fetch_user_chat_history($from_user_id, $to_user_id, $connect)
 	}
 	$output .= '</ul>';
 	$query = "
-	UPDATE chat_message 
-	SET status = '0' 
-	WHERE from_user_id = '".$to_user_id."' 
-	AND to_user_id = '".$from_user_id."' 
+	UPDATE chat_message
+	SET status = '0'
+	WHERE from_user_id = '".$to_user_id."'
+	AND to_user_id = '".$from_user_id."'
 	AND status = '1'
 	";
 	$statement = $connect->prepare($query);
@@ -109,9 +109,9 @@ function get_user_name($user_id, $connect)
 function count_unseen_message($from_user_id, $to_user_id, $connect)
 {
 	$query = "
-	SELECT * FROM chat_message 
-	WHERE from_user_id = '$from_user_id' 
-	AND to_user_id = '$to_user_id' 
+	SELECT * FROM chat_message
+	WHERE from_user_id = '$from_user_id'
+	AND to_user_id = '$to_user_id'
 	AND status = '1'
 	";
 	$statement = $connect->prepare($query);
@@ -128,11 +128,11 @@ function count_unseen_message($from_user_id, $to_user_id, $connect)
 function fetch_is_type_status($user_id, $connect)
 {
 	$query = "
-	SELECT is_type FROM login_details 
-	WHERE user_id = '".$user_id."' 
-	ORDER BY last_activity DESC 
+	SELECT is_type FROM login_details
+	WHERE user_id = '".$user_id."'
+	ORDER BY last_activity DESC
 	LIMIT 1
-	";	
+	";
 	$statement = $connect->prepare($query);
 	$statement->execute();
 	$result = $statement->fetchAll();
@@ -150,8 +150,8 @@ function fetch_is_type_status($user_id, $connect)
 function fetch_group_chat_history($connect)
 {
 	$query = "
-	SELECT * FROM chat_message 
-	WHERE to_user_id = '0'  
+	SELECT * FROM chat_message
+	WHERE to_user_id = '0'
 	ORDER BY timestamp DESC
 	";
 
@@ -179,7 +179,7 @@ function fetch_group_chat_history($connect)
 				$chat_message = $row["chat_message"];
 				$user_name = '<button type="button" class="btn btn-danger btn-xs remove_chat" id="'.$row['chat_message_id'].'">x</button>&nbsp;<b class="text-success">You</b>';
 			}
-			
+
 			$dynamic_background = 'background-color:#ffe6e6;';
 		}
 		else
@@ -199,7 +199,7 @@ function fetch_group_chat_history($connect)
 		$output .= '
 
 		<li style="border-bottom:1px dotted #ccc;padding-top:8px; padding-left:8px; padding-right:8px;'.$dynamic_background.'">
-			<p>'.$user_name.' - '.$chat_message.' 
+			<p>'.$user_name.' - '.$chat_message.'
 				<div align="right">
 					- <small><em>'.$row['timestamp'].'</em></small>
 				</div>
