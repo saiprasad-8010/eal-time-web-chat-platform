@@ -163,13 +163,21 @@ $(document).ready(function(){
 	{
 		var modal_content = '<div id="user_dialog_'+to_user_id+'" class="user_dialog" title="You have chat with '+to_user_name+'">';
 		modal_content += '<div style="height:400px; border:1px solid #ccc; overflow-y: scroll; margin-bottom:24px; padding:16px;" class="chat_history" data-touserid="'+to_user_id+'" id="chat_history_'+to_user_id+'">';
-		modal_content += fetch_user_chat_history(to_user_id);
+		// modal_content += fetch_user_chat_history(to_user_id);
+		modal_content += ' class="chat_history" data-touserid="'+to_user_id+'" id="chat_history_'+to_user_id+'">';
 		modal_content += '</div>';
 		modal_content += '<div class="form-group">';
 		modal_content += '<textarea name="chat_message_'+to_user_id+'" id="chat_message_'+to_user_id+'" class="form-control chat_message"></textarea>';
 		modal_content += '</div><div class="form-group" align="right">';
 		modal_content+= '<button type="button" name="send_chat" id="'+to_user_id+'" class="btn btn-info send_chat">Send</button></div></div>';
 		$('#user_model_details').html(modal_content);
+
+		fetch_user_chat_history(to_user_id, function() {
+		setTimeout(function() {
+			var chatBox = $('#chat_history_' + to_user_id);
+			chatBox.scrollTop(chatBox[0].scrollHeight);
+		}, 10); // 100ms delay
+	});
 	}
 
 	$(document).on('click', '.start_chat', function(){
@@ -202,7 +210,12 @@ $(document).ready(function(){
 					var element = $('#chat_message_'+to_user_id).emojioneArea();
 					element[0].emojioneArea.setText('');
 					$('#chat_history_'+to_user_id).html(data);
+					// $('#chat_history_'+to_user_id).scrollTop($('#chat_history_'+to_user_id)[0].scrollHeight); // scroll to bottom
+					var chatBox = $('#chat_history_' + to_user_id);
+					chatBox.scrollTop(chatBox[0].scrollHeight);
+
 				}
+
 			})
 		}
 		else
@@ -210,15 +223,45 @@ $(document).ready(function(){
 			alert('Type something');
 		}
 	});
-
-	function fetch_user_chat_history(to_user_id)
+	function fetch_user_chat_history(to_user_id, callback = null)
 	{
+		const chatBox = $('#chat_history_' + to_user_id);
+
+// Check if the user is near the bottom (within 50px)
+const isNearBottom = chatBox[0].scrollHeight - chatBox.scrollTop() - chatBox.outerHeight() < 50;
+
+// Store current scroll height before updating content
+const previousScrollHeight = chatBox[0].scrollHeight;
 		$.ajax({
 			url:"fetch_user_chat_history.php",
 			method:"POST",
 			data:{to_user_id:to_user_id},
 			success:function(data){
-				$('#chat_history_'+to_user_id).html(data);
+
+            chatBox.html(data);
+
+			if (isNearBottom) {
+				// Scroll to bottom only if already near bottom
+				chatBox.scrollTop(chatBox[0].scrollHeight);
+			} else {
+				// Try to keep current scroll position by calculating new offset
+				const newScrollHeight = chatBox[0].scrollHeight;
+				const scrollDiff = newScrollHeight - previousScrollHeight;
+				chatBox.scrollTop(chatBox.scrollTop() + scrollDiff);
+			}
+
+
+
+				$('#chat_history_' + to_user_id).html(data);
+			if (typeof callback === 'function') {
+				callback(); // Scroll to bottom after loading
+			}
+
+
+
+				// $('#chat_history_'+to_user_id).html(data);
+
+				// $('#user_dialog_'+to_user_id+' .chat_history').scrollTop($('#user_dialog_'+to_user_id+' .chat_history')[0].scrollHeight);
 			}
 		})
 	}

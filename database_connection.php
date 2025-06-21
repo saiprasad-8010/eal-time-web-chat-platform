@@ -31,7 +31,7 @@ function fetch_user_chat_history($from_user_id, $to_user_id, $connect)
 	AND to_user_id = '".$to_user_id."')
 	OR (from_user_id = '".$to_user_id."'
 	AND to_user_id = '".$from_user_id."')
-	ORDER BY timestamp DESC
+	ORDER BY timestamp ASC
 	";
 	$statement = $connect->prepare($query);
 	$statement->execute();
@@ -152,7 +152,7 @@ function fetch_group_chat_history($connect)
 	$query = "
 	SELECT * FROM chat_message
 	WHERE to_user_id = '0'
-	ORDER BY timestamp DESC
+	ORDER BY timestamp ASC
 	";
 
 	$statement = $connect->prepare($query);
