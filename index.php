@@ -34,16 +34,25 @@ if(!isset($_SESSION['user_id']))
         <div class="container">
 			<br />
 
-			<h3 align="center">Chat Application using PHP Ajax Jquery</h3><br />
-			<br />
+			<h2 align="center">Talk Fast. Talk Free.</h2><br />
 			<div class="row">
 				<div class="col-md-8 col-sm-6">
-					<h4>Online User</h4>
+					<h4>Group Chat Here</h4>
 				</div>
-				<div class="col-md-2 col-sm-3">
-					<input type="hidden" id="is_active_group_chat_window" value="no" />
-					<button type="button" name="group_chat" id="group_chat" class="btn btn-warning btn-xs">Group Chat</button>
-				</div>
+
+				<div class="col-md-2 col-sm-3 d-flex align-items-center">
+    <input type="hidden" id="is_active_group_chat_window" value="no" />
+
+    <button type="button" name="group_chat" id="group_chat" class="btn btn-primary btn-md">
+        Group Chat
+    </button>
+
+    <span id="unseen_group_message" style="margin-left: 0px; color: white; padding: 3px 7px; border-radius: 15px; font-size: 25px;"  >
+        <?php echo count_unseen_group_message($_SESSION['user_id'],$connect); ?>
+    </span>
+</div>
+
+
 				<div class="col-md-2 col-sm-3">
 					<p align="right">Hi - <?php echo $_SESSION['username']; ?> - <a href="logout.php">Logout</a></p>
 				</div>
@@ -69,7 +78,7 @@ if(!isset($_SESSION['user_id']))
 	width: 100%;
 	height: auto;
 	background-color: #FFF;
-    border: 1px solid #CCC;
+    border: 5px solid #CCC;
     border-radius: 3px;
 }
 
@@ -85,8 +94,8 @@ if(!isset($_SESSION['user_id']))
 .image_upload
 {
 	position: absolute;
-	top:3px;
-	right:3px;
+	top:6px;
+	right:30px;
 }
 .image_upload > form > input
 {
@@ -101,14 +110,16 @@ if(!isset($_SESSION['user_id']))
 
 </style>
 
-<div id="group_chat_dialog" title="Group Chat Window">
-	<div id="group_chat_history" style="height:400px; border:1px solid #ccc; overflow-y: scroll; margin-bottom:24px; padding:16px;">
+<div id="group_chat_dialog" style="background-color:#d4edda;"title="Group Chat Window">
+	<div id="group_chat_history" style="background-color:#075E54; height:400px; border:3px solid #ccc; overflow-y: scroll; margin-bottom:24px; padding:16px;">
 
 	</div>
 	<div class="form-group">
 		<!--<textarea name="group_chat_message" id="group_chat_message" class="form-control"></textarea>!-->
 		<div class="chat_message_area">
 			<div id="group_chat_message" contenteditable class="form-control">
+			<!-- <textarea id="group_chat_message" class="form-control"></textarea> -->
+
 
 			</div>
 			<div class="image_upload">
@@ -120,13 +131,23 @@ if(!isset($_SESSION['user_id']))
 		</div>
 	</div>
 	<div class="form-group" align="right">
-		<button type="button" name="send_group_chat" id="send_group_chat" class="btn btn-info">Send</button>
+		<!-- <button type="button" name="send_group_chat" id="send_group_chat" class="btn btn-info">Send o bhai</button> -->
+		<button type="button" name="send_group_chat" id="send_group_chat" class="btn btn-info "	style="background-color:#25D366; border:none;">
+	<img src="send.png" alt="Send" style="height:40px; width: 60px; margin-right:6px;">
+</button>
+
+
 	</div>
 </div>
 
 
 <script>
 $(document).ready(function(){
+
+	$('#group_chat_message').emojioneArea({
+        pickerPosition: "top",
+        toneStyle: "bullet"
+    });
 
 	fetch_user();
 
@@ -161,15 +182,19 @@ $(document).ready(function(){
 
 	function make_chat_dialog_box(to_user_id, to_user_name)
 	{
-		var modal_content = '<div id="user_dialog_'+to_user_id+'" class="user_dialog" title="You have chat with '+to_user_name+'">';
-		modal_content += '<div style="height:400px; border:1px solid #ccc; overflow-y: scroll; margin-bottom:24px; padding:16px;" class="chat_history" data-touserid="'+to_user_id+'" id="chat_history_'+to_user_id+'">';
+		var modal_content = '<div style="background-color:#d4edda; color:#075E54;" id="user_dialog_'+to_user_id+'" class="user_dialog" title="You have chat with '+to_user_name+'">';
+
+		// var modal_content = '<div style=" background-color:#d4edda; color:#333;" id="user_dialog_'+to_user_id+'" class="user_dialog" title="You have chat with '+to_user_name+'">';
+		modal_content += '<div style="height:400px; background-color:#075E54; color:#333; border:4px solid #ccc; overflow-y: scroll; margin-bottom:24px; padding:16px;" class="chat_history" data-touserid="'+to_user_id+'" id="chat_history_'+to_user_id+'">';
 		// modal_content += fetch_user_chat_history(to_user_id);
 		modal_content += ' class="chat_history" data-touserid="'+to_user_id+'" id="chat_history_'+to_user_id+'">';
 		modal_content += '</div>';
 		modal_content += '<div class="form-group">';
 		modal_content += '<textarea name="chat_message_'+to_user_id+'" id="chat_message_'+to_user_id+'" class="form-control chat_message"></textarea>';
-		modal_content += '</div><div class="form-group" align="right">';
-		modal_content+= '<button type="button" name="send_chat" id="'+to_user_id+'" class="btn btn-info send_chat">Send</button></div></div>';
+     	modal_content += '</div><div class="form-group" align="right">';
+		modal_content += '<button type="button" name="send_chat" id="' + to_user_id + '" class="btn send_chat" style="background-color:#25D366; border:none;">' +
+                 '<img src="send.png" alt="Send" style="height:40px; width:60px; margin-right:6px;">' +
+                 '</button>';
 		$('#user_model_details').html(modal_content);
 
 		fetch_user_chat_history(to_user_id, function() {
@@ -310,50 +335,100 @@ const previousScrollHeight = chatBox[0].scrollHeight;
 		width:400
 	});
 
-	$('#group_chat').click(function(){
-		$('#group_chat_dialog').dialog('open');
-		$('#is_active_group_chat_window').val('yes');
-		fetch_group_chat_history();
-	});
+	// $('#group_chat').click(function(){
+	// 	$('#group_chat_dialog').dialog('open');
+	// 	$('#is_active_group_chat_window').val('yes');
+	// 	fetch_group_chat_history();
+	// });
+    $('#group_chat').click(function(){
+    $('#group_chat_dialog').dialog('open');
+    $('#is_active_group_chat_window').val('yes');
 
-	$('#send_group_chat').click(function(){
-		var chat_message = $.trim($('#group_chat_message').html());
-		var action = 'insert_data';
-		if(chat_message != '')
-		{
-			$.ajax({
-				url:"group_chat.php",
-				method:"POST",
-				data:{chat_message:chat_message, action:action},
-				success:function(data){
-					$('#group_chat_message').html('');
-					$('#group_chat_history').html(data);
-				}
-			})
-		}
-		else
-		{
-			alert('Type something');
-		}
-	});
+	$('#group_chat_message').emojioneArea({
+        pickerPosition: "top",
+        toneStyle: "bullet"
+    });
 
-	function fetch_group_chat_history()
-	{
-		var group_chat_dialog_active = $('#is_active_group_chat_window').val();
-		var action = "fetch_data";
-		if(group_chat_dialog_active == 'yes')
-		{
-			$.ajax({
-				url:"group_chat.php",
-				method:"POST",
-				data:{action:action},
-				success:function(data)
-				{
-					$('#group_chat_history').html(data);
+    // Call PHP to mark group messages as read
+    $.ajax({
+        url: "mark_group_messages_read.php",
+        method: "POST",
+        success: function(response) {
+            fetch_group_chat_history(); // Fetch after marking
+			            // ✅ Force scroll to bottom immediately after opening
+						setTimeout(function() {
+                var chatBox = $('#group_chat_history');
+                chatBox.scrollTop(chatBox[0].scrollHeight);
+            }, 50); // Delay ensures content is loaded
+        },
+
+    });
+});
+
+
+$('#send_group_chat').click(function () {
+	let htmlContent = $.trim($('#group_chat_message').html());
+	let textContent = $.trim($('#group_chat_message').data("emojioneArea").getText());
+	let action = 'insert_data';
+
+	// Determine which content to send: HTML (possibly containing image) or text
+	let chat_message = htmlContent !== '' ? htmlContent : textContent;
+
+	if (chat_message !== '') {
+		$.ajax({
+			url: "group_chat.php",
+			method: "POST",
+			data: { chat_message: chat_message, action: action },
+			success: function (data) {
+				// Clear both HTML and emojioneArea to be safe
+				$('#group_chat_message').html('');
+				if ($('#group_chat_message')[0].emojioneArea) {
+					$('#group_chat_message')[0].emojioneArea.setText('');
 				}
-			})
-		}
+
+				// Update chat history
+				$('#group_chat_history').html(data);
+
+				// Scroll to bottom
+				var chatBox = $('#group_chat_history');
+				chatBox.scrollTop(chatBox[0].scrollHeight);
+			}
+		});
+	} else {
+		alert('Type something or select an image');
 	}
+});
+
+
+function fetch_group_chat_history() {
+    var group_chat_dialog_active = $('#is_active_group_chat_window').val();
+    var action = "fetch_data";
+
+    if (group_chat_dialog_active === 'yes') {
+        const chatBox = $('#group_chat_history');
+        const previousContent = $.trim(chatBox.html());
+        const isNearBottom = chatBox[0].scrollHeight - chatBox.scrollTop() - chatBox.outerHeight() < 50;
+
+        $.ajax({
+            url: "group_chat.php",
+            method: "POST",
+            data: { action: action },
+            success: function (newData) {
+                const trimmedNewData = $.trim(newData);
+                if (previousContent !== trimmedNewData) {
+                    chatBox.html(trimmedNewData);
+
+                    // Delay scroll to bottom slightly to ensure DOM updates
+                    if (isNearBottom) {
+                        setTimeout(() => {
+                            chatBox.scrollTop(chatBox[0].scrollHeight);
+                        }, 50); // 50ms delay gives DOM time to render
+                    }
+                }
+            }
+        });
+    }
+}
 
 	$('#uploadFile').on('change', function(){
 		$('#uploadImage').ajaxSubmit({
@@ -379,4 +454,21 @@ const previousScrollHeight = chatBox[0].scrollHeight;
 	});
 
 });
+
+function fetch_unseen_group_message() {
+    $.ajax({
+        url: 'fetch_unseen_group.php',
+        method: 'POST',
+        success: function(data) {
+            $('#unseen_group_message').html(data);
+        }
+    });
+}
+
+// Update group chat badge every 5 seconds
+setInterval(function() {
+    fetch_unseen_group_message();
+}, 500);
+
+
 </script>
