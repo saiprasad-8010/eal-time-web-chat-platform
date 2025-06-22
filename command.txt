@@ -100,5 +100,9 @@ const previousScrollHeight = chatBox[0].scrollHeight;
 			}
 		})
 	}
+			<td>'.$row['username'].' '.count_unseen_group_message($row['user_id'], $connect).' '.fetch_is_type_status($row['user_id'], $connect).'</td>
+
+		 <td>'.$row['username'].' '.count_unseen_message($row['user_id'], $_SESSION['user_id'], $connect).' '.fetch_is_type_status($row['user_id'], $connect).'</td>
 
 
+			<td>'.$row['username'].' '.count_unseen_group_message( $_SESSION['user_id'], $connect).' '.fetch_is_type_status($row['user_id'], $connect).'</td>
