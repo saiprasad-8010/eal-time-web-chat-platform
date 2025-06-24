@@ -25,78 +25,110 @@ function fetch_user_last_activity($user_id, $connect)
 
 function fetch_user_chat_history($from_user_id, $to_user_id, $connect)
 {
-	$query = "
-	SELECT * FROM chat_message
-	WHERE (from_user_id = '".$from_user_id."'
-	AND to_user_id = '".$to_user_id."')
-	OR (from_user_id = '".$to_user_id."'
-	AND to_user_id = '".$from_user_id."')
-	ORDER BY timestamp ASC
-	";
-	$statement = $connect->prepare($query);
-	$statement->execute();
-	$result = $statement->fetchAll();
-	$output = '<ul class="list-unstyled">';
-	foreach($result as $row)
-	{
-		$user_name = '';
-		$chat_message = '';
-		$style = '';
-		$alignment = '';
+    $query = "
+    SELECT * FROM chat_message
+    WHERE (from_user_id = '".$from_user_id."' AND to_user_id = '".$to_user_id."')
+    OR (from_user_id = '".$to_user_id."' AND to_user_id = '".$from_user_id."')
+    ORDER BY timestamp ASC
+    ";
+    $statement = $connect->prepare($query);
+    $statement->execute();
+    $result = $statement->fetchAll();
+    $output = '<ul class="list-unstyled">';
 
-		if($row["from_user_id"] == $from_user_id)
-		{
-			// Sent message
-			if($row["status"] == '2')
-			{
-				$chat_message = '<em>This message has been removed</em>';
-				$user_name = '<b class="text-success">You</b>';
-			}
-			else
-			{
-				$chat_message = $row['chat_message'];
-				$user_name = '<button type="button" class="btn btn-danger btn-xs remove_chat" id="'.$row['chat_message_id'].'">x</button>&nbsp;<b class="text-success">You</b>';
-			}
-			$style = 'background-color:#dcf8c6; float:right; text-align:right;';
-		}
-		else
-		{
-			// Received message
-			if($row["status"] == '2')
-			{
-				$chat_message = '<em>This message has been removed</em>';
-			}
-			else
-			{
-				$chat_message = $row["chat_message"];
-			}
-			$user_name = '<b class="text-danger">'.get_user_name($row['from_user_id'], $connect).'</b>';
-			$style = 'background-color:#ffffff; float:left; text-align:left;';
-		}
+    foreach($result as $row)
+    {
+        $user_name = '';
+        $chat_message = '';
+        $style = '';
+        $read_status = '';
 
-		$output .= '
-		<li style="clear:both; margin-bottom:10px; padding:10px; border-radius:15px; width:90%; '.$style.'">
-			<p style="margin:0;">'.$user_name.'<br>'.$chat_message.'
-				<div style="font-size:11px;">
-					<em>'.$row['timestamp'].'</em>
-				</div>
-			</p>
-		</li>
-		';
-	}
-	$output .= '</ul>';
+        $current_time = time();
+        $message_time = strtotime($row['timestamp']);
+        $can_delete = ($current_time - $message_time <= 10);
 
-	$query = "
-	UPDATE chat_message
-	SET status = '0'
-	WHERE from_user_id = '".$to_user_id."'
-	AND to_user_id = '".$from_user_id."'
-	AND status = '1'
-	";
-	$statement = $connect->prepare($query);
-	$statement->execute();
+        if($row["from_user_id"] == $from_user_id)
+        {
+            // Sent message
+            if($row["status"] == '2')
+            {
+                $chat_message = '<em>This message has been removed</em>';
+                $user_name = '<b class="text-success">You</b>';
+            }
+            else
+            {
+                $chat_message = $row['chat_message'];
+                date_default_timezone_set("Asia/Kolkata"); // Set timezone
 
-	return $output;
+                if ($row["status"] == '0') {
+                    // ✅ Seen
+                    if (!empty($row['seen_time'])) {
+                        $seen_time = date('h:i A', strtotime($row['seen_time']));
+                    } else {
+                        $seen_time = date('h:i A', strtotime($row['timestamp']));
+                    }
+                    $read_status = '
+                    <div style="float:right; text-align:right;">
+                        <span style="color:blue;" title="Seen at '.$seen_time.'">✔✔</span><br>
+                        <span style="font-size:10px; color:gray;">'.$seen_time.'</span>
+                    </div>';
+                } else {
+                    // ✅ Sent but not seen
+                    $sent_time = date('h:i A', strtotime($row['timestamp']));
+                    $read_status = '
+                    <div style="float:right; text-align:right;">
+                        <span style="color:black;" title="Sent at '.$sent_time.'">✔</span>
+                    </div>';
+                }
+
+                if ($can_delete) {
+                    $user_name = '<button type="button" class="btn btn-danger btn-xs remove_chat" id="'.$row['chat_message_id'].'">x</button>&nbsp;<b class="text-success">You</b>';
+                } else {
+                    $user_name = '<b class="text-success">You</b>';
+                }
+            }
+            $style = 'background-color:#dcf8c6; float:right; text-align:left;';
+        }
+        else
+        {
+            // Received message
+            if($row["status"] == '2')
+            {
+                $chat_message = '<em>This message has been removed</em>';
+            }
+            else
+            {
+                $chat_message = $row["chat_message"];
+            }
+            $user_name = '<b class="text-danger">'.get_user_name($row['from_user_id'], $connect).'</b>';
+            $style = 'background-color:#ffffff; float:left; text-align:left;';
+        }
+
+        $output .= '
+        <li style="clear:both; margin-bottom:10px; padding:10px; border-radius:15px; width:90%; '.$style.'">
+            <p style="margin:0;">'.$user_name.'<br>'.$chat_message.'
+                '.$read_status.'
+                <div style="font-size:11px;">
+                    <em>'.$row['timestamp'].'</em>
+                </div>
+            </p>
+        </li>';
+    }
+    $output .= '</ul>';
+
+    // ✅ Update seen status AND seen_time only for received messages
+    $query = "
+    UPDATE chat_message
+    SET status = '0',
+        seen_time = NOW()
+    WHERE from_user_id = '".$to_user_id."'
+    AND to_user_id = '".$from_user_id."'
+    AND status = '1'
+    ";
+    $statement = $connect->prepare($query);
+    $statement->execute();
+
+    return $output;
 }
 
 function get_user_name($user_id, $connect)
@@ -152,7 +184,6 @@ function count_unseen_group_message($user_id, $connect)
 	$output = '';
 
 	if ($count > 0) {
-		echo "<script>console.log('Group Unseen Count for user_id {$user_id}: " . $count . "');</script>";
 		$output = '<span class="label label-warning">'.$count.'</span>';
 
 	}
@@ -202,6 +233,10 @@ function fetch_group_chat_history($connect)
 		$chat_message = '';
 		$style = '';
 
+		$current_time = time();
+		$message_time = strtotime($row['timestamp']);
+		$can_delete = ($current_time - $message_time <= 10); // Allow delete within 2 seconds
+
 		if($row["from_user_id"] == $_SESSION["user_id"])
 		{
 			// Sent message (own)
@@ -213,9 +248,13 @@ function fetch_group_chat_history($connect)
 			else
 			{
 				$chat_message = $row["chat_message"];
-				$user_name = '<button type="button" class="btn btn-danger btn-xs remove_chat" id="'.$row['chat_message_id'].'">x</button>&nbsp;<b class="text-success">You</b>';
+				if ($can_delete) {
+					$user_name = '<button type="button" class="btn btn-danger btn-xs remove_chat" id="'.$row['chat_message_id'].'">x</button>&nbsp;<b class="text-success">You</b>';
+				} else {
+					$user_name = '<b class="text-success">You</b>';
+				}
 			}
-			$style = 'background-color:#dcf8c6; float:right; text-align:right;';
+			$style = 'background-color:#dcf8c6; float:right; text-align:left;';
 		}
 		else
 		{
@@ -239,8 +278,7 @@ function fetch_group_chat_history($connect)
 					<em>'.$row['timestamp'].'</em>
 				</div>
 			</p>
-		</li>
-		';
+		</li>';
 	}
 	$output .= '</ul>';
 

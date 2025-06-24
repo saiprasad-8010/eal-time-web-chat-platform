@@ -5,7 +5,6 @@
 // error_reporting(E_ALL);
 
 include('database_connection.php');
-
 session_start();
 
 $query = "
@@ -14,22 +13,25 @@ WHERE user_id != '".$_SESSION['user_id']."'
 ";
 
 $statement = $connect->prepare($query);
-
 $statement->execute();
 
 $result = $statement->fetchAll();
 
 $output = '
-<table class="table table-bordered table-striped">
-	<tr>
-		<th width="70%">Username</td>
-		<th width="20%">Status</td>
-		<th width="10%">Action</td>
+<table class="table table-bordered">
+	<tr style="background-color: #343a40; color: white;">
+		<th width="70%">Username</th>
+		<th width="20%">Status</th>
+		<th width="10%">Action</th>
 	</tr>
 ';
 
+$row_index = 0;
+
 foreach($result as $row)
 {
+	$row_index++;
+
 	$status = '';
 	$current_timestamp = strtotime(date("Y-m-d H:i:s") . '- 10 second');
 	$current_timestamp = date('Y-m-d H:i:s', $current_timestamp);
@@ -42,11 +44,20 @@ foreach($result as $row)
 	{
 		$status = '<span class="label label-danger">Offline</span>';
 	}
+
+	// Custom row colors
+	if ($row_index % 2 == 0) {
+		$bg_color = '#ffeeba'; // First row: light yellow
+	}
+	else {
+		$bg_color = '#e6f7ff'; // Odd rows: light blue
+	}
+
 	$output .= '
-	<tr>
+	<tr style="background-color: '.$bg_color.';">
 	  <td>'.$row['username'].' '.count_unseen_message($row['user_id'], $_SESSION['user_id'], $connect).' '.fetch_is_type_status($row['user_id'], $connect).'</td>
-       <td>'.$status.'</td>
-		<td><button type="button" class="btn btn-info btn-xs start_chat" data-touserid="'.$row['user_id'].'" data-tousername="'.$row['username'].'">Start Chat</button></td>
+      <td>'.$status.'</td>
+	  <td><button type="button" class="btn btn-info btn-xs start_chat" data-touserid="'.$row['user_id'].'" data-tousername="'.$row['username'].'">Start Chat</button></td>
 	</tr>
 	';
 }
