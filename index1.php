@@ -95,7 +95,6 @@ if(!isset($_SESSION['user_id']))
 	overflow: auto;
 	padding:6px 24px 6px 12px;
 }
-
 .image_upload
 {
 	position: absolute;
@@ -133,7 +132,7 @@ if(!isset($_SESSION['user_id']))
 			<div class="image_upload">
 				<form id="uploadImage" method="post" action="upload.php">
 					<label for="uploadFile"><img src="upload.png" /></label>
-					<input type="file" name="uploadFile" id="uploadFile" accept=".jpg, .png" />
+					<input type="file" name="uploadFile" id="uploadFile" accept=".jpg, .png, .pdf" />
 				</form>
 			</div>
 		</div>

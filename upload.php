@@ -1,27 +1,29 @@
 <?php
-
-//upload.php
+// upload.php
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 
+if (!empty($_FILES)) {
+    if (is_uploaded_file($_FILES['uploadFile']['tmp_name'])) {
+        $ext = strtolower(pathinfo($_FILES['uploadFile']['name'], PATHINFO_EXTENSION));
+        $allow_ext = array('jpg', 'png', 'pdf');
 
-if(!empty($_FILES))
-{
-	if(is_uploaded_file($_FILES['uploadFile']['tmp_name']))
-	{
-		$ext = pathinfo($_FILES['uploadFile']['name'], PATHINFO_EXTENSION);
-		$allow_ext = array('jpg', 'png');
-		if(in_array($ext, $allow_ext))
-		{
-			$_source_path = $_FILES['uploadFile']['tmp_name'];
-			$target_path = 'upload/' . $_FILES['uploadFile']['name'];
-			if(move_uploaded_file($_source_path, $target_path))
-			{
-				echo '<p><img src="'.$target_path.'" class="img-thumbnail" width="200" height="160" /></p><br />';
-			}
-			//echo $ext;
-		}
-	}
+        if (in_array($ext, $allow_ext)) {
+            $source_path = $_FILES['uploadFile']['tmp_name'];
+            $target_path = 'upload/' . basename($_FILES['uploadFile']['name']);
+
+            if (move_uploaded_file($source_path, $target_path)) {
+                if ($ext === 'pdf') {
+                    // Show a link or icon to open/download the PDF
+                    echo '<p><a href="' . $target_path . '" target="_blank">📄 View Uploaded PDF</a></p><br />';
+                } else {
+                    // Show the image as before
+                    echo '<p><img src="' . $target_path . '" class="img-thumbnail" width="200" height="160" /></p><br />';
+                }
+            }
+        } else {
+            echo '<p>Invalid file type. Only JPG, PNG, and PDF allowed.</p>';
+        }
+    }
 }
-
 ?>
