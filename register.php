@@ -12,7 +12,7 @@ $message = '';
 
 if(isset($_SESSION['user_id']))
 {
-	header('location:index.php');
+	header('location:index1.php');
 }
 
 if(isset($_POST["register"]))
@@ -20,14 +20,14 @@ if(isset($_POST["register"]))
 	$username = trim($_POST["username"]);
 	$password = trim($_POST["password"]);
 	$check_query = "
-	SELECT * FROM login 
+	SELECT * FROM login
 	WHERE username = :username
 	";
 	$statement = $connect->prepare($check_query);
 	$check_data = array(
 		':username'		=>	$username
 	);
-	if($statement->execute($check_data))	
+	if($statement->execute($check_data))
 	{
 		if($statement->rowCount() > 0)
 		{
@@ -58,8 +58,8 @@ if(isset($_POST["register"]))
 				);
 
 				$query = "
-				INSERT INTO login 
-				(username, password) 
+				INSERT INTO login
+				(username, password)
 				VALUES (:username, :password)
 				";
 				$statement = $connect->prepare($query);
@@ -74,18 +74,18 @@ if(isset($_POST["register"]))
 
 ?>
 
-<html>  
-    <head>  
-        <title>Chat Application using PHP Ajax Jquery</title>  
+<html>
+    <head>
+        <title>Chat Application using PHP Ajax Jquery</title>
 		<link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
         <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
 		<script src="https://code.jquery.com/jquery-1.12.4.js"></script>
   		<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
-    </head>  
-    <body>  
+    </head>
+    <body>
         <div class="container">
 			<br />
-			
+
 			<h3 align="center">Chat Application using PHP Ajax Jquery</a></h3><br />
 			<br />
 			<div class="panel panel-default">
@@ -115,5 +115,5 @@ if(isset($_POST["register"]))
 				</div>
 			</div>
 		</div>
-    </body>  
+    </body>
 </html>

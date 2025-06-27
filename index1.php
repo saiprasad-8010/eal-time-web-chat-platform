@@ -22,7 +22,8 @@ if(!isset($_SESSION['user_id']))
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Talk Fast. Talk Free.</title>
-		<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Sofia&effect=fire">
+		<!-- <script src="https://cdn.jsdelivr.net/npm/jquery-textcomplete@1.3.4/dist/jquery.textcomplete.min.js"></script> -->
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Sofia&effect=fire">
 		<link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
         <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
         <link rel="stylesheet" href="https://cdn.rawgit.com/mervick/emojionearea/master/dist/emojionearea.min.css">
@@ -30,7 +31,8 @@ if(!isset($_SESSION['user_id']))
   		<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
   		<script src="https://cdn.rawgit.com/mervick/emojionearea/master/dist/emojionearea.min.js"></script>
   		<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.form/4.2.2/jquery.form.js"></script>
-    </head>
+		<script src="https://cdn.jsdelivr.net/npm/jquery-textcomplete@1.3.4/dist/jquery.textcomplete.min.js"></script>
+	</head>
 	<body style="background-color:rgb(215, 240, 233);">
 		       <div class="container">
 			<br />
@@ -428,10 +430,12 @@ function fetch_user_chat_history(to_user_id, callback = null) {
 
 			const newScrollHeight = chatBox[0].scrollHeight;
 			console.log(newScrollHeight);
+			// chatBox.scrollTop(newScrollHeight);
+
 
 			if (isNearBottom) {
 				// User was at bottom → keep them at bottom
-				chatBox.scrollTop(newScrollHeight);
+				// chatBox.scrollTop(newScrollHeight);
 			} else if (newScrollHeight > previousScrollHeight) {
 				// Size increased and user is NOT at bottom
 				console.log("size can increase");
@@ -479,40 +483,6 @@ function fetch_user_chat_history(to_user_id, callback = null) {
 
 });
 
-// let previousScrollHeight = 0;
-
-// function fetch_group_chat_history() {
-//     const group_chat_dialog_active = $('#is_active_group_chat_window').val();
-//     const action = "fetch_data";
-
-//     if (group_chat_dialog_active === 'yes') {
-//         const chatBox = $('#group_chat_history');
-//         const previousContent = $.trim(chatBox.html());
-
-//         // Get current scrollHeight
-//         const currentScrollHeight = chatBox[0].scrollHeight;
-
-//         // Check if scrollHeight changed
-//         if (currentScrollHeight !== previousScrollHeight) {
-//             console.log("change previousScrollHeight");
-//             previousScrollHeight = currentScrollHeight;
-//         }
-
-//         $.ajax({
-//             url: "group_chat.php",
-//             method: "POST",
-//             data: { action: action },
-//             success: function (newData) {
-//                 const trimmedNewData = $.trim(newData);
-
-//                 if (previousContent !== trimmedNewData) {
-//                     $('#group_chat_history').html(trimmedNewData);
-//                 }
-//             }
-//         });
-//     }
-// }
-
 let previousScrollHeight = 0;
 
 function fetch_group_chat_history() {
@@ -523,7 +493,6 @@ function fetch_group_chat_history() {
         const chatBox = $('#group_chat_history');
         const previousContent = $.trim(chatBox.html());
 		const currentScrollHeight = chatBox[0].scrollHeight;
-        const isNearBottom = chatBox[0].scrollHeight - chatBox.scrollTop() - chatBox.outerHeight() < 50;
 
         $.ajax({
             url: "group_chat.php",
@@ -534,18 +503,20 @@ function fetch_group_chat_history() {
                 if (previousContent !== trimmedNewData) {
                     chatBox.html(trimmedNewData);
 
-					if (currentScrollHeight !== previousScrollHeight) {
+					const changeheight=currentScrollHeight !== previousScrollHeight;
+					  if(changeheight) {
+						setTimeout(() => {
                         console.log("change previousScrollHeight");
-						chatBox.scrollTop(chatBox[0].scrollHeight);
-                        previousScrollHeight = currentScrollHeight;
+						previousScrollHeight = currentScrollHeight;
+                        chatBox.scrollTop(chatBox[0].scrollHeight);
+                        // previousScrollHeight = currentScrollHeight;
+						},50);
                        }
 
-                    // Delay scroll to bottom slightly to ensure DOM updates
-                    if (isNearBottom) {
-                        setTimeout(() => {
-                            chatBox.scrollTop(chatBox[0].scrollHeight);
-                        }, 50); // 50ms delay gives DOM time to render
-                    }
+					$.ajax({
+                        url: 'mark_group_messages_read.php',
+                        method: 'POST'
+                    });
                 }
             }
         });

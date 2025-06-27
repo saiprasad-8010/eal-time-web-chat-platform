@@ -14,7 +14,7 @@ $message = '';
 
 if(isset($_SESSION['user_id']))
 {
-	header('location:index.php');
+	header('location:index1.php');
 }
 
 if(isset($_POST['login']))
@@ -47,7 +47,7 @@ if(isset($_POST['login']))
 				$statement = $connect->prepare($sub_query);
 				$statement->execute();
 				$_SESSION['login_details_id'] = $connect->lastInsertId();
-				header('location:index.php');
+				header('location:index1.php');
 			}
 			else
 			{

@@ -1,0 +1,5 @@
+new message recive then large top scroll in group window
+in group cht open chat window read letest messages then close then ahow  new messages count same  issue  indivisual user
+open chat box in mobile then this required compress to show all content in group and user chat
+increas size uplodes images 
+proper arrange the chat box on the al devices 
