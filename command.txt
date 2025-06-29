@@ -9,6 +9,11 @@ CREATE TABLE `login` (
   PRIMARY KEY (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+ALTER TABLE `login`
+  DROP PRIMARY KEY,
+  ADD PRIMARY KEY (`user_id`, `username`);
+
+
  login_details TABLE
 
  DEMO COMMAND

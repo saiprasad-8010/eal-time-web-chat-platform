@@ -342,7 +342,6 @@ function fetch_group_chat_history($connect)
                 $members_data = $members_stmt->fetch(PDO::FETCH_ASSOC);
                 $total_members = (int) $members_data['total_members'];
 
-                // ✅ Decide read status
                 if ($total_seen === 0) {
                     $read_status = '
                     <div style="float:right; text-align:right;">
@@ -354,9 +353,22 @@ function fetch_group_chat_history($connect)
                         <span style="color:black;">✔✔</span>
                     </div>';
                 } else {
+                    // ✅ All members have seen → show blue ✔✔ and latest seen time
+                    $seen_time_query = "
+                        SELECT MAX(seen_time) AS latest_seen_time
+                        FROM chat_seen
+                        WHERE chat_message_id = '".$row['chat_message_id']."'
+                        AND user_id != '".$_SESSION["user_id"]."'
+                    ";
+                    $seen_time_stmt = $connect->prepare($seen_time_query);
+                    $seen_time_stmt->execute();
+                    $seen_time_data = $seen_time_stmt->fetch(PDO::FETCH_ASSOC);
+                    $latest_seen_time = $seen_time_data['latest_seen_time'] ? date('d M Y, h:i A', strtotime($seen_time_data['latest_seen_time'])) : '';
+
                     $read_status = '
                     <div style="float:right; text-align:right;">
-                        <span style="color:blue;">✔✔</span>
+                        <span style="color:blue;" title="Seen by all at '.$latest_seen_time.'">✔✔</span><br>
+                        <span style="font-size:10px; color:gray;">'.$latest_seen_time.'</span>
                     </div>';
                 }
 

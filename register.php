@@ -31,17 +31,17 @@ if(isset($_POST["register"]))
 	{
 		if($statement->rowCount() > 0)
 		{
-			$message .= '<p><label>Username already taken</label></p>';
+			$message .= '<p><label style="color: red; font-size: 18px;">Username already taken. Enter a new username.</label></p>';
 		}
 		else
 		{
 			if(empty($username))
 			{
-				$message .= '<p><label>Username is required</label></p>';
+				$message .= '<p><label style="color: green; font-size: 13px;">Please Enter Username</label></p>';
 			}
 			if(empty($password))
 			{
-				$message .= '<p><label>Password is required</label></p>';
+				$message .= '<p><label style="color: green; font-size: 13px;">Please Enter Password</label></p>';
 			}
 			else
 			{
@@ -66,6 +66,8 @@ if(isset($_POST["register"]))
 				if($statement->execute($data))
 				{
 					$message = "<label>Registration Completed</label>";
+					header('Location: login.php');
+					exit;
 				}
 			}
 		}
@@ -74,46 +76,119 @@ if(isset($_POST["register"]))
 
 ?>
 
+<!DOCTYPE html>
 <html>
-    <head>
-        <title>Chat Application using PHP Ajax Jquery</title>
-		<link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
-        <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
-		<script src="https://code.jquery.com/jquery-1.12.4.js"></script>
-  		<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
-    </head>
-    <body>
-        <div class="container">
-			<br />
+<head>
+    <title>Talk Fast. Talk Free.</title>
+    <meta charset="UTF-8">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Sofia&effect=fire">
+    <link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <script src="https://code.jquery.com/jquery-1.12.4.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
 
-			<h3 align="center">Chat Application using PHP Ajax Jquery</a></h3><br />
-			<br />
-			<div class="panel panel-default">
-  				<div class="panel-heading">Chat Application Register</div>
-				<div class="panel-body">
-					<form method="post">
-						<span class="text-danger"><?php echo $message; ?></span>
-						<div class="form-group">
-							<label>Enter Username</label>
-							<input type="text" name="username" class="form-control" />
-						</div>
-						<div class="form-group">
-							<label>Enter Password</label>
-							<input type="password" name="password" class="form-control" />
-						</div>
-						<div class="form-group">
-							<label>Re-enter Password</label>
-							<input type="password" name="confirm_password" class="form-control" />
-						</div>
-						<div class="form-group">
-							<input type="submit" name="register" class="btn btn-info" value="Register" />
-						</div>
-						<div align="center">
-							<a href="login.php">Login</a>
-						</div>
-					</form>
-				</div>
-			</div>
-		</div>
-    </body>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to right, rgb(94, 184, 220), rgb(218, 166, 248));
+        }
+
+        h3 {
+            color: #333;
+        }
+
+        label {
+            color: #333;
+            font-size: 15px;
+        }
+
+        .intro-label {
+            color: #0056b3;
+            font-size: 18px;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .panel-heading {
+            background-color: #337ab7 !important;
+            color: white !important;
+            font-weight: bold;
+        }
+
+        .panel-body {
+            background-color:rgb(250, 222, 177);
+        }
+
+        .btn-info {
+            background-color: #5bc0de;
+            border-color: #46b8da;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background-color: #31b0d5;
+            border-color: #269abc;
+        }
+
+        a {
+            color: #337ab7;
+        }
+
+        a:hover {
+            color: #23527c;
+        }
+
+        .text-danger {
+            color: #d9534f;
+        }
+		.custom-btn {
+    background-color:rgb(119, 31, 157);
+    color: white;
+    font-weight: bold;
+    border: none;
+	width: 110px;
+}
+.custom-btn:hover {
+    background-color:rgba(8, 134, 38, 0.72);
+}
+
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <br />
+        <h1 align="center" class="font-effect-fire" style=" font-weight: bold; color:rgb(28, 10, 43); font-size: 53px; font-family: 'Sofia', sans-serif;">Chat Application Registration</h1><br /><br />
+
+        <div class="panel panel-default">
+            <div class="panel-heading">Chat Application Register</div>
+            <div class="panel-body">
+                <form method="post">
+                    <span class="text-danger"><?php echo $message; ?></span>
+                    <div class="form-group">
+                        <label class="intro-label">Create your username and password:</label>
+                        <label>Enter Username</label>
+                        <input type="text" name="username" class="form-control" placeholder="Enter your Username"/>
+                    </div>
+                    <div class="form-group">
+                        <label>Enter Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="Enter your Password" />
+                    </div>
+                    <div class="form-group">
+                        <label>Re-enter Password</label>
+                        <input type="password" name="confirm_password" class="form-control" placeholder="Re-enter your Password"/>
+                    </div>
+                    <div class="form-group">
+                        <input type="submit" name="register" class="btn custom-btn" value="Register" />
+                    </div>
+                    <div align="left">
+                        <a href="login.php">Login</a>
+                    </div>
+                </form>
+                <br /><br /><br /><br />
+            </div>
+        </div>
+    </div>
+</body>
 </html>
