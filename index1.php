@@ -59,7 +59,12 @@ if(!isset($_SESSION['user_id']))
 
 
 				<div class="col-md-2 col-sm-3">
-					<p align="right">Hi - <?php echo $_SESSION['username']; ?> - <a href="logout.php">Logout</a></p>
+				<p align="right">
+                  Hi - <?php echo $_SESSION['username']; ?> -
+                  <a href="profile.php">Profile</a> |
+                  <a href="logout.php">Logout</a>
+                </p>
+
 				</div>
 			</div>
 			<div class="table-responsive">
@@ -255,50 +260,6 @@ $(document).ready(function(){
 			alert('Type something');
 		}
 	});
-	function fetch_user_chat_history(to_user_id, callback = null) {
-	const chatBox = $('#chat_history_' + to_user_id);
-
-	// Save current scroll height and scrollTop
-	const previousScrollHeight = chatBox[0].scrollHeight;
-	const previousScrollTop = chatBox.scrollTop();
-
-	// Check if user is near the bottom (within 50px)
-	const isNearBottom = (previousScrollHeight - previousScrollTop - chatBox.outerHeight()) < 50;
-
-	$.ajax({
-		url: "fetch_user_chat_history.php",
-		method: "POST",
-		data: { to_user_id: to_user_id },
-		success: function(data) {
-			// Update chat content
-			chatBox.html(data);
-
-			const newScrollHeight = chatBox[0].scrollHeight;
-
-			if (isNearBottom) {
-				// User was at bottom → keep them at bottom
-				chatBox.scrollTop(newScrollHeight);
-			} else if (newScrollHeight > previousScrollHeight) {
-				// Size increased and user is NOT at bottom
-				console.log("size can increase");
-				// Option 1: Scroll to top (your original idea)
-				chatBox.scrollTop(chatBox[0].scrollHeight);
-
-				// Option 2 (RECOMMENDED): Keep position or show notification
-				// chatBox.scrollTop(previousScrollTop + (newScrollHeight - previousScrollHeight));
-			} else {
-				// Maintain relative scroll position (no major size change)
-				const scrollDiff = newScrollHeight - previousScrollHeight;
-				chatBox.scrollTop(previousScrollTop + scrollDiff);
-			}
-
-			// Optional callback
-			if (typeof callback === 'function') {
-				callback();
-			}
-		}
-	});
-}
 
 	function update_chat_history_data()
 	{
@@ -414,7 +375,7 @@ function fetch_user_chat_history(to_user_id, callback = null) {
 	// Save current scroll height and scrollTop
 	const previousScrollHeight = chatBox[0].scrollHeight;
 	const previousScrollTop = chatBox.scrollTop();
-	console.log(previousScrollHeight);
+	//  console.log(previousScrollHeight);
 
 	// Check if user is near the bottom (within 50px)
 	const isNearBottom = (previousScrollHeight - previousScrollTop - chatBox.outerHeight()) < 50;
@@ -428,7 +389,12 @@ function fetch_user_chat_history(to_user_id, callback = null) {
 			chatBox.html(data);
 
 			const newScrollHeight = chatBox[0].scrollHeight;
-			console.log(newScrollHeight);
+			if (newScrollHeight !== previousScrollHeight) {
+				console.log("change previousScrollHeight");
+				// chatBox.scrollTop(chatBox[0].scrollHeight);
+
+			}
+			//console.log(newScrollHeight);
 			// chatBox.scrollTop(newScrollHeight);
 
 
@@ -438,14 +404,18 @@ function fetch_user_chat_history(to_user_id, callback = null) {
 			} else if (newScrollHeight > previousScrollHeight) {
 				// Size increased and user is NOT at bottom
 				console.log("size can increase");
+				chatBox.scrollTop(chatBox[0].scrollHeight);
+
 				// Option 1: Scroll to top (your original idea)
-				chatBox.scrollTop(previousScrollTop + scrollDiff);
+				// chatBox.scrollTop(previousScrollTop + scrollDiff);
 				// Option 2 (RECOMMENDED): Keep position or show notification
 				// chatBox.scrollTop(previousScrollTop + (newScrollHeight - previousScrollHeight));
 			} else {
 				// Maintain relative scroll position (no major size change)
-				const scrollDiff = newScrollHeight - previousScrollHeight;
-				chatBox.scrollTop(previousScrollTop + scrollDiff);
+				// const scrollDiff = newScrollHeight - previousScrollHeight;
+				console.log("scrollDiff");
+
+				// chatBox.scrollTop(previousScrollTop + scrollDiff);
 			}
 
 			// Optional callback
