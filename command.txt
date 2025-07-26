@@ -13,6 +13,8 @@ ALTER TABLE `login`
   DROP PRIMARY KEY,
   ADD PRIMARY KEY (`user_id`, `username`);
 
+  ALTER TABLE login ADD COLUMN remember_token VARCHAR(64) DEFAULT NULL;
+
 
  login_details TABLE
 

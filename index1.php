@@ -5,13 +5,25 @@
 <?php
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
-include('database_connection.php');
 
 session_start();
+include('database_connection.php');
 
-if(!isset($_SESSION['user_id']))
-{
-	header("location:login.php");
+if (!isset($_SESSION['user_id']) && isset($_COOKIE['rememberme'])) {
+    $token = $_COOKIE['rememberme'];
+    $stmt = $connect->prepare("SELECT * FROM login WHERE remember_token = ?");
+    $stmt->execute([$token]);
+    $user = $stmt->fetch();
+
+    if ($user) {
+        $_SESSION['user_id'] = $user['user_id'];
+        $_SESSION['username'] = $user['username'];
+    }
+}
+
+if (!isset($_SESSION['user_id'])) {
+    header("location:login.php");
+    exit;
 }
 
 ?>
@@ -22,6 +34,7 @@ if(!isset($_SESSION['user_id']))
 		<meta http-equiv="X-UA-Compatible" content="IE=edge">
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Talk Fast. Talk Free.</title>
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 		<!-- <script src="https://cdn.jsdelivr.net/npm/jquery-textcomplete@1.3.4/dist/jquery.textcomplete.min.js"></script> -->
         <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Sofia&effect=fire">
 		<link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
@@ -61,8 +74,12 @@ if(!isset($_SESSION['user_id']))
 				<div class="col-md-2 col-sm-3">
 				<p align="right">
                   Hi - <?php echo $_SESSION['username']; ?> -
-                  <a href="profile.php">Profile</a> |
-                  <a href="logout.php">Logout</a>
+                  <!-- <a href="profile.php">Profile</a> |
+                  <a href="logout.php">Logout</a> -->
+				  <a href="profile.php">👤 Profile</a><br>
+                <a href="logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a>
+
+
                 </p>
 
 				</div>
@@ -191,6 +208,20 @@ $(document).ready(function(){
 			}
 		})
 	}
+
+// 	function update_last_activity() {
+//     $.ajax({
+//         url: "update_last_activity.php",
+//         success: function(response) {
+//             console.log("update_last_activity.php executed");
+//             console.log("Server response:", response); // Debug server output
+//         },
+//         error: function(xhr, status, error) {
+//             console.error("AJAX error:", error);
+//         }
+//     });
+// }
+
 
 	function make_chat_dialog_box(to_user_id, to_user_name)
 	{
@@ -507,6 +538,45 @@ function fetch_unseen_group_message() {
 setInterval(function() {
     fetch_unseen_group_message();
 }, 500);
+  // Disable right-click context menu
+//   document.addEventListener('contextmenu', event => event.preventDefault());
 
+//   // Disable keyboard shortcuts
+//   document.onkeydown = function(e) {
+//     // F12
+//     if (e.keyCode === 123) {
+//       return false;
+//     }
 
+//     // Ctrl+Shift+I (Windows)
+//     if (e.ctrlKey && e.shiftKey && e.keyCode === 'I'.charCodeAt(0)) {
+//       return false;
+//     }
+
+//     // Ctrl+U (Windows)
+//     if (e.ctrlKey && e.keyCode === 'U'.charCodeAt(0)) {
+//       return false;
+//     }
+
+//     // Cmd+Option+I (Mac)
+//     if (e.metaKey && e.altKey && e.keyCode === 'I'.charCodeAt(0)) {
+//       return false;
+//     }
+
+//     // Cmd+U (Mac)
+//     if (e.metaKey && e.keyCode === 'U'.charCodeAt(0)) {
+//       return false;
+//     }
+
+//     // Cmd+Shift+C (Mac Inspect)
+//     if (e.metaKey && e.shiftKey && e.keyCode === 'C'.charCodeAt(0)) {
+//       return false;
+//     }
+
+// //   Cmd+Option+C (Mac Console)
+//     if (e.metaKey && e.altKey && e.keyCode === 'C'.charCodeAt(0)) {
+//       return false;
+//     }
+//   };
 </script>
+>

@@ -1,4 +1,5 @@
 <?php
+// mark_group_messages_read.php
 session_start();
 include('database_connection.php');
 

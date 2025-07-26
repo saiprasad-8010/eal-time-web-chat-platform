@@ -36,13 +36,21 @@ foreach($result as $row)
 	$current_timestamp = strtotime(date("Y-m-d H:i:s") . '- 10 second');
 	$current_timestamp = date('Y-m-d H:i:s', $current_timestamp);
 	$user_last_activity = fetch_user_last_activity($row['user_id'], $connect);
+	// $output .= '<script>';
+	// $output .= 'console.log("User ID: '.$row['user_id'].'");';
+	// $output .= 'console.log("Username: '.$row['username'].'");';
+	// $output .= 'console.log("user_last_activity: '.$user_last_activity.'");';
+	// $output .= 'console.log("current_timestamp: '.$current_timestamp.'");';
+	// $output .= '</script>';
 	if($user_last_activity > $current_timestamp)
 	{
 		$status = '<span class="label label-success">Online</span>';
+		// $output .= '<script>console.log("User '.$row['user_id'].' is Online");</script>';
 	}
 	else
 	{
 		$status = '<span class="label label-danger">Offline</span>';
+		// $output .= '<script>console.log("User '.$row['user_id'].' is Offline");</script>';
 	}
 
 	// Custom row colors

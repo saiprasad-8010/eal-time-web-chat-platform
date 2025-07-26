@@ -94,6 +94,7 @@ function fetch_user_chat_history($from_user_id, $to_user_id, $connect)
         }
         else
         {
+            $profile_image = get_user_image($row['from_user_id'], $connect); // ✅ opposite user image
             // Received message
             if($row["status"] == '2')
             {
@@ -304,6 +305,7 @@ function fetch_group_chat_history($connect)
 
         $current_time = time();
         $message_time = strtotime($row['timestamp']);
+        echo '<script>console.log("Server time: ' . date('Y-m-d H:i:s') . '");</script>';
         $profile_image = get_user_image($row['from_user_id'], $connect); // ✅ fetch sender's image
         // ✅ If current user is the sender
         if ($row["from_user_id"] == $_SESSION["user_id"])
@@ -450,7 +452,6 @@ function mark_group_messages_read($user_id, $connect)
 	$statement->execute([
 		':user_id' => $_SESSION["user_id"]
 	]);
-
 }
 
 
