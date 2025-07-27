@@ -157,6 +157,12 @@ if (!isset($_SESSION['user_id'])) {
 					<input type="file" name="uploadFile" id="uploadFile" accept=".jpg, .png, .pdf" />
 				</form>
 			</div>
+
+
+			<div id="uploading_status" style="display:none; color: #555; font-size: 14px; margin-left: 10px;">
+  <img src="spinner.gif" style="width: 18px; vertical-align: middle;"> Uploading...
+</div>
+
 		</div>
 	</div>
 	<div class="form-group" align="right">
@@ -251,10 +257,23 @@ $(document).ready(function(){
 	$(document).on('click', '.start_chat', function(){
 		var to_user_id = $(this).data('touserid');
 		var to_user_name = $(this).data('tousername');
+		if ($("#group_chat_dialog").dialog("isOpen") === true) {
+        $("#group_chat_dialog").dialog("close");
+        $('#is_active_group_chat_window').val('no');
+        }
+	  	$(".user_dialog").each(function () {
+        $(this).dialog('destroy').remove(); // removes from DOM
+       });
+
 		make_chat_dialog_box(to_user_id, to_user_name);
 		$("#user_dialog_"+to_user_id).dialog({
 			autoOpen:false,
-			width:400
+			width:380,
+            position: {
+		my: "center",
+		at: "bottom-80",
+		of: window
+	}
 		});
 		$('#user_dialog_'+to_user_id).dialog('open');
 		$('#chat_message_'+to_user_id).emojioneArea({
@@ -333,37 +352,29 @@ $(document).ready(function(){
 
 	$('#group_chat_dialog').dialog({
 		autoOpen:false,
-		width:400
+		width:380,
+		position: {
+		my: "center",
+		at: "bottom-80",
+		of: window
+	}
 	});
 
-	// $('#group_chat').click(function(){
-	// 	$('#group_chat_dialog').dialog('open');
-	// 	$('#is_active_group_chat_window').val('yes');
-	// 	fetch_group_chat_history();
-	// });
     $('#group_chat').click(function(){
-    $('#group_chat_dialog').dialog('open');
-    $('#is_active_group_chat_window').val('yes');
+		$(".user_dialog").each(function () {
+        $(this).dialog('destroy').remove();
+    });
+
+    // ✅ Close group chat if already open, then reopen (optional logic)
+    if ($('#group_chat_dialog').dialog("isOpen") === false) {
+        $('#group_chat_dialog').dialog('open');
+    }
+	$('#is_active_group_chat_window').val('yes');
 
 	$('#group_chat_message').emojioneArea({
         pickerPosition: "top",
         toneStyle: "bullet"
     });
-
-    // Call PHP to mark group messages as read
-    // $.ajax({
-    //     url: "mark_group_messages_read.php",
-    //     method: "POST",
-    //     success: function(response) {
-    //         fetch_group_chat_history(); // Fetch after marking
-	// 		            // ✅ Force scroll to bottom immediately after opening
-	// 					setTimeout(function() {
-    //             var chatBox = $('#group_chat_history');
-    //             chatBox.scrollTop(chatBox[0].scrollHeight);
-    //         }, 50); // Delay ensures content is loaded
-    //     },
-
-    // });
 });
 
 $('#send_group_chat').click(function () {
@@ -538,6 +549,7 @@ function fetch_unseen_group_message() {
 setInterval(function() {
     fetch_unseen_group_message();
 }, 500);
+
   // Disable right-click context menu
 //   document.addEventListener('contextmenu', event => event.preventDefault());
 
@@ -579,4 +591,3 @@ setInterval(function() {
 //     }
 //   };
 </script>
->

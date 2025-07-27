@@ -1,20 +1,45 @@
 <?php
 
 //fetch_user.php
-// ini_set('display_errors', 1);
-// error_reporting(E_ALL);
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
 
 include('database_connection.php');
 session_start();
 
+// $query = "
+// SELECT * FROM login
+// WHERE user_id != '".$_SESSION['user_id']."'
+// ";
+
+// $statement = $connect->prepare($query);
+// $statement->execute();
+
+// $result = $statement->fetchAll();
+
 $query = "
-SELECT * FROM login
-WHERE user_id != '".$_SESSION['user_id']."'
+SELECT
+    l.*,
+    MAX(cm.timestamp) AS last_message_time
+FROM
+    login l
+LEFT JOIN
+    chat_message cm
+    ON (
+        (l.user_id = cm.from_user_id AND cm.to_user_id = :current_user_id) OR
+        (l.user_id = cm.to_user_id AND cm.from_user_id = :current_user_id)
+    )
+WHERE
+    l.user_id != :current_user_id
+GROUP BY
+    l.user_id
+ORDER BY
+    last_message_time DESC
 ";
-
 $statement = $connect->prepare($query);
-$statement->execute();
-
+$statement->execute([
+    ':current_user_id' => $_SESSION['user_id']
+]);
 $result = $statement->fetchAll();
 
 $output = '
@@ -38,6 +63,49 @@ $output = '
     margin-right: 10px;
     vertical-align: middle;
 }
+
+
+.rotating-border {
+  position: relative;
+  display: inline-block;
+  width: 60px;  /* slightly larger than image */
+  height: 60px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.rotating-border::before {
+  content: "";
+  position: absolute;
+  top: -3px; /* adjust to show rotating border around image */
+  left: -3px;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+   background: conic-gradient(#6a11cb,rgb(168, 226, 249), #6a11cb,rgb(45, 212, 98),rgb(246, 206, 8),rgb(131, 18, 251));
+  z-index: 0;
+  animation: rotate-border 1s linear infinite;
+}
+
+.chat-profile-img {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  object-fit: cover;
+  position: relative;
+  z-index: 1;
+  margin: 3px;
+}
+
+@keyframes rotate-border {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
 </style>
 
 <table class="table table-bordered">
@@ -105,9 +173,18 @@ foreach($result as $row)
 	$output .= '
 <tr style="background-color: '.$bg_color.';">
   <td>
-    <img src="'.(!empty($row['profile_image']) ? $row['profile_image'] : 'uploads/unknown2.jpg').'" class="chat-profile-img" />
-    '.$row['username'].' '.count_unseen_message($row['user_id'], $_SESSION['user_id'], $connect).' '.fetch_is_type_status($row['user_id'], $connect).'
-  </td>
+  <div style="display: flex; align-items: center;">
+    <div class="rotating-border" style="margin-right: 10px;">
+      <img src="'.(!empty($row['profile_image']) ? $row['profile_image'] : 'uploads/unknown2.jpg').'" class="chat-profile-img" />
+    </div>
+    <div>
+  '.(strlen($row['username']) > 9 ? substr($row['username'], 0, 9) . '..' : $row['username']).' '.
+      count_unseen_message($row['user_id'], $_SESSION['user_id'], $connect).' '.
+      fetch_is_type_status($row['user_id'], $connect).'
+    </div>
+  </div>
+</td>
+
  <td style="text-align: center; vertical-align: middle;">
     '.$status.'
 	</td>
