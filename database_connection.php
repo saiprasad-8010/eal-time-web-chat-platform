@@ -186,30 +186,54 @@ function count_unseen_message($from_user_id, $to_user_id, $connect)
 }
 
 
+// function count_unseen_group_message($user_id, $connect)
+// {
+// 	// Select all group chat messages (to_user_id = 0) that:
+// 	// - are not sent by the current user
+// 	// - are marked as 'unseen' (status = 1)
+// 	$query = "
+// 	SELECT * FROM chat_message
+// 	WHERE to_user_id = '0'
+// 	AND from_user_id != :user_id
+// 	AND status = '1'
+// 	";
+
+// 	$statement = $connect->prepare($query);
+// 	$statement->execute([':user_id' => $user_id]);
+
+// 	$count = $statement->rowCount();
+// 	$output = '';
+
+// 	if ($count > 0) {
+// 		$output = '<span class="label label-warning">'.$count.'</span>';
+
+// 	}
+
+// 	return $output;
+// }
+
 function count_unseen_group_message($user_id, $connect)
 {
-	// Select all group chat messages (to_user_id = 0) that:
-	// - are not sent by the current user
-	// - are marked as 'unseen' (status = 1)
-	$query = "
-	SELECT * FROM chat_message
-	WHERE to_user_id = '0'
-	AND from_user_id != :user_id
-	AND status = '1'
-	";
+    $query = "
+        SELECT COUNT(*) AS unseen_count
+        FROM chat_message
+        WHERE to_user_id = '0'
+        AND from_user_id != :user_id
+        AND chat_message_id NOT IN (
+            SELECT chat_message_id FROM chat_seen
+            WHERE user_id = :user_id
+        )
+    ";
 
-	$statement = $connect->prepare($query);
-	$statement->execute([':user_id' => $user_id]);
+    $statement = $connect->prepare($query);
+    $statement->execute([
+        ':user_id' => $user_id
+    ]);
 
-	$count = $statement->rowCount();
-	$output = '';
+    $result = $statement->fetch(PDO::FETCH_ASSOC);
+    $count = (int)$result['unseen_count'];
 
-	if ($count > 0) {
-		$output = '<span class="label label-warning">'.$count.'</span>';
-
-	}
-
-	return $output;
+    return $count > 0 ? '<span class="label label-warning">'.$count.'</span>' : '';
 }
 
 

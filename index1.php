@@ -351,19 +351,19 @@ $(document).ready(function(){
     });
 
     // Call PHP to mark group messages as read
-    $.ajax({
-        url: "mark_group_messages_read.php",
-        method: "POST",
-        success: function(response) {
-            fetch_group_chat_history(); // Fetch after marking
-			            // ✅ Force scroll to bottom immediately after opening
-						setTimeout(function() {
-                var chatBox = $('#group_chat_history');
-                chatBox.scrollTop(chatBox[0].scrollHeight);
-            }, 50); // Delay ensures content is loaded
-        },
+    // $.ajax({
+    //     url: "mark_group_messages_read.php",
+    //     method: "POST",
+    //     success: function(response) {
+    //         fetch_group_chat_history(); // Fetch after marking
+	// 		            // ✅ Force scroll to bottom immediately after opening
+	// 					setTimeout(function() {
+    //             var chatBox = $('#group_chat_history');
+    //             chatBox.scrollTop(chatBox[0].scrollHeight);
+    //         }, 50); // Delay ensures content is loaded
+    //     },
 
-    });
+    // });
 });
 
 $('#send_group_chat').click(function () {
@@ -513,10 +513,10 @@ function fetch_group_chat_history() {
 						},50);
                        }
 
-					$.ajax({
-                        url: 'mark_group_messages_read.php',
-                        method: 'POST'
-                    });
+					// $.ajax({
+                    //     url: 'mark_group_messages_read.php',
+                    //     method: 'POST'
+                    // });
                 }
             }
         });

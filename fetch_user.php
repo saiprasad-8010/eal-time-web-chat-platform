@@ -18,10 +18,32 @@ $statement->execute();
 $result = $statement->fetchAll();
 
 $output = '
+
+<style>
+.blink-button {
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  0%   { opacity: 1; }
+  50%  { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+
+.chat-profile-img {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-right: 10px;
+    vertical-align: middle;
+}
+</style>
+
 <table class="table table-bordered">
 	<tr style="background-color: #343a40; color: white;">
-		<th width="70%">Username</th>
-		<th width="20%">Status</th>
+		<th width="80%">Username</th>
+		<th width="10%">Status</th>
 		<th width="10%">Action</th>
 	</tr>
 ';
@@ -42,15 +64,34 @@ foreach($result as $row)
 	// $output .= 'console.log("user_last_activity: '.$user_last_activity.'");';
 	// $output .= 'console.log("current_timestamp: '.$current_timestamp.'");';
 	// $output .= '</script>';
-	if($user_last_activity > $current_timestamp)
-	{
-		$status = '<span class="label label-success">Online</span>';
-		// $output .= '<script>console.log("User '.$row['user_id'].' is Online");</script>';
-	}
-	else
-	{
-		$status = '<span class="label label-danger">Offline</span>';
-		// $output .= '<script>console.log("User '.$row['user_id'].' is Offline");</script>';
+	if ($user_last_activity > $current_timestamp) {
+		$status = '<span style="
+			background: linear-gradient(to right, rgb(8, 125, 164), rgba(123, 244, 90, 0.95));
+			color: white;
+			font-size: 10px;
+			font-weight: bold;
+			padding: 5px 10px;
+			border-radius: 8px;
+			line-height: 1;
+			display: inline-block;
+			width: 70px;
+			text-align: center;
+			height: 22px;
+		">● Online</span>';
+	} else {
+		$status = '<span style="
+			background: linear-gradient(to right, rgb(22, 6, 239),rgb(224, 8, 8));
+			color: white;
+			font-size: 10px;
+			font-weight: bold;
+			padding: 5px 10px;
+			border-radius: 8px;
+			line-height: 1;
+			display: inline-block;
+			width: 70px;
+			text-align: center;
+			height: 22px;
+		">● Offline</span>';
 	}
 
 	// Custom row colors
@@ -62,12 +103,38 @@ foreach($result as $row)
 	}
 
 	$output .= '
-	<tr style="background-color: '.$bg_color.';">
-	  <td>'.$row['username'].' '.count_unseen_message($row['user_id'], $_SESSION['user_id'], $connect).' '.fetch_is_type_status($row['user_id'], $connect).'</td>
-      <td>'.$status.'</td>
-	  <td><button type="button" class="btn btn-info btn-xs start_chat" data-touserid="'.$row['user_id'].'" data-tousername="'.$row['username'].'">Start Chat</button></td>
-	</tr>
-	';
+<tr style="background-color: '.$bg_color.';">
+  <td>
+    <img src="'.(!empty($row['profile_image']) ? $row['profile_image'] : 'uploads/unknown2.jpg').'" class="chat-profile-img" />
+    '.$row['username'].' '.count_unseen_message($row['user_id'], $_SESSION['user_id'], $connect).' '.fetch_is_type_status($row['user_id'], $connect).'
+  </td>
+ <td style="text-align: center; vertical-align: middle;">
+    '.$status.'
+	</td>
+  <td style="text-align: center; vertical-align: middle;">
+  <button type="button"
+          class="start_chat blink-button"
+          data-touserid="'.$row['user_id'].'"
+          data-tousername="'.$row['username'].'"
+          title="Start chat with '.$row['username'].'"
+          style="
+            background: linear-gradient(to right, rgb(8, 143, 188), rgba(89, 6, 121, 0.95));
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 5px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.3s ease;
+          ">
+    💬 Start Chat
+  </button>
+</td>
+
+</tr>
+';
+
+
 }
 
 $output .= '</table>';
