@@ -95,10 +95,30 @@ if (!isset($_SESSION['user_id'])) {
 
 		</div>
 
-		<div id="profileModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
-     background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center;">
-  <span id="closeModal" style="position:absolute; top:20px; right:30px; font-size:30px; color:white; cursor:pointer;">&times;</span>
+		<div id="profileModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center; flex-direction:column;">
+
+    <span id="closeModal" style="position:absolute; top:20px; right:30px; font-size:30px; color:white; cursor:pointer;">&times;</span>
+
   <img id="modalImage" src="" style="max-width:80%; max-height:80%; border:5px solid white; border-radius:10px;" />
+
+  <a id="downloadImageLink" href="#" download="profile.jpg"
+     style="margin-top: 10px; padding: 10px 20px; background-color: white; color: black;
+            border-radius: 5px; text-decoration: none; font-weight: bold;">
+    ⬇️ Download Profile Photo
+  </a>
+</div>
+
+<!-- Profile Modal 2 -->
+<div id="profileModal2" onclick="closeProfileModal2()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center; flex-direction: column;">
+<span id="closeModal2" onclick="closeProfileModal2()" style="position:absolute; top:20px; right:30px; font-size:30px; color:white; cursor:pointer;">&times;</span>
+  <img id="modalImage2" src="" alt="Full Profile Image" style="max-width:80%; max-height:80%; border:5px solid white; border-radius:10px; box-shadow:0 0 15px #fff;" />
+  <a id="downloadImageLink2" href="#" download style="margin-top: 10px; padding: 10px 20px; background-color: white; color: black; border-radius: 5px; text-decoration: none; font-weight: bold;">
+    ⬇️ Download Profile Photo
+  </a>
+</div>
+<div id="profileModal3" onclick="closeProfileModal3()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center; flex-direction: column;">
+<span id="closeModal3" onclick="closeProfileModal3()" style="position:absolute; top:20px; right:30px; font-size:30px; color:white; cursor:pointer;">&times;</span>
+  <img id="modalImage3" src="" alt="Full Profile Image" style="max-width:80%; max-height:80%; border:5px solid white; border-radius:10px; box-shadow:0 0 15px #fff;" />
 </div>
 
     </body>
@@ -171,6 +191,169 @@ if (!isset($_SESSION['user_id'])) {
   justify-content: center;     /* Center horizontally */
   align-items: center;         /* Center vertically */
 }
+.profile-popup-trigger2 {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.profile-popup-trigger2:hover {
+  transform: scale(1.1);
+}
+
+#profileModal2 {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#modalImage2 {
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  border: 5px solid white;
+  border-radius: 10px;
+  box-shadow: 0 0 15px #fff;
+}
+
+
+/* Outer rotating border container */
+.rotating-border2 {
+  position: relative;
+  display: inline-block;
+  width: 74px;   /* 62px image + 6px margin on each side */
+  height: 74px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+/* Animated rotating border */
+.rotating-border2::before {
+  content: "";
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  width: 86px;   /* 74px + 6px*2 offset */
+  height: 86px;
+  border-radius: 50%;
+  background: conic-gradient(
+    rgb(11, 10, 13),
+    rgb(170, 221, 243),
+    rgb(35, 20, 37),
+    rgb(212, 247, 16),
+    rgb(49, 47, 37),
+    rgb(245, 47, 196)
+  );
+  z-index: 0;
+  animation: rotate-border 2s linear infinite;
+}
+
+/* Profile image */
+.chat-profile-img2 {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  object-fit: cover;
+  position: relative;
+  z-index: 1;
+  padding: 0; /* no internal padding inside image */
+  margin: 6px;
+}
+
+/* Animation keyframes */
+@keyframes rotate-border {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+#downloadImageLink:hover {
+  background-color: #444;
+  color: white;
+}
+#downloadImageLink2:hover {
+  background-color: #444;
+  color: white;
+}
+
+.profile-popup-trigger3 {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.profile-popup-trigger3:hover {
+  transform: scale(1.1);
+}
+
+#profileModal3 {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#modalImage3 {
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  border: 5px solid white;
+  border-radius: 10px;
+  box-shadow: 0 0 15px #fff;
+}
+
+/* Smaller rotating border container */
+.rotating-border3 {
+  position: relative;
+  display: inline-block;
+  width: 48px;  /* 40px image + 4px margin on each side */
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+/* Animated rotating border */
+.rotating-border3::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  width: 56px;   /* 48px + 4px*2 offset */
+  height: 56px;
+  border-radius: 50%;
+  background: conic-gradient(
+    rgb(11, 10, 13),
+    rgb(13, 211, 250),
+    rgb(35, 20, 37),
+    rgb(184, 252, 141),
+    rgb(39, 38, 30),
+    rgb(238, 205, 201)
+  );
+  z-index: 0;
+  animation: rotate-border 2s linear infinite;
+}
+
+/* Profile image inside minimized border */
+.chat-profile-img3 {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  position: relative;
+  z-index: 1;
+  margin: 4px;
+}
 
 </style>
 
@@ -211,9 +394,29 @@ if (!isset($_SESSION['user_id'])) {
 
 	</div>
 </div>
-
-
 <script>
+  function openProfileModal3(imageSrc) {
+  document.getElementById("modalImage3").src = imageSrc || 'upload.png';
+  document.getElementById("profileModal3").style.display = "flex";
+}
+
+function closeProfileModal3() {
+  document.getElementById("profileModal3").style.display = "none";
+}
+function openProfileModal2(imageSrc) {
+  const modalImage = document.getElementById("modalImage2");
+  const downloadLink = document.getElementById("downloadImageLink2");
+
+  modalImage.src = imageSrc || 'upload.png';
+  downloadLink.href = imageSrc || 'upload.png';
+  downloadLink.download = 'profile_image.jpg'; // You can change filename here
+
+  document.getElementById("profileModal2").style.display = "flex";
+}
+
+function closeProfileModal2() {
+  document.getElementById("profileModal2").style.display = "none";
+}
 $(document).ready(function(){
 
 	$('#group_chat_message').emojioneArea({
@@ -268,7 +471,6 @@ $(document).ready(function(){
 });
 
 
-
 function fetch_user() {
   $.ajax({
     url: "fetch_user.php",
@@ -276,10 +478,10 @@ function fetch_user() {
     success: function(data) {
       $('#user_details').html(data);
 
-      // Attach click handler after content is loaded
       $('.profile-popup-trigger').on('click', function() {
         var imgSrc = $(this).data('img');
         $('#modalImage').attr('src', imgSrc);
+        $('#downloadImageLink').attr('href', imgSrc);
         $('#profileModal').fadeIn();
       });
     },
@@ -288,6 +490,27 @@ function fetch_user() {
     }
   });
 }
+
+
+// function fetch_user() {
+//   $.ajax({
+//     url: "fetch_user.php",
+//     method: "POST",
+//     success: function(data) {
+//       $('#user_details').html(data);
+
+//       // Attach click handler after content is loaded
+//       $('.profile-popup-trigger').on('click', function() {
+//         var imgSrc = $(this).data('img');
+//         $('#modalImage').attr('src', imgSrc);
+//         $('#profileModal').fadeIn();
+//       });
+//     },
+//     error: function() {
+//       $('#user_details').html('<p style="color:red;">Failed to load user list</p>');
+//     }
+//   });
+// }
 
 
 	 function update_last_activity()
@@ -315,34 +538,67 @@ function fetch_user() {
 // }
 
 
-	function make_chat_dialog_box(to_user_id, to_user_name)
-	{
-		var modal_content = '<div style="background-color:#d4edda; color:#075E54;" id="user_dialog_'+to_user_id+'" class="user_dialog" title="You have chat with '+to_user_name+'">';
+	// function make_chat_dialog_box(to_user_id, to_user_name)
+	// {
+	// 	var modal_content = '<div style="background-color:#d4edda; color:#075E54;" id="user_dialog_'+to_user_id+'" class="user_dialog" title="You have chat with '+to_user_name+'">';
 
-		// var modal_content = '<div style=" background-color:#d4edda; color:#333;" id="user_dialog_'+to_user_id+'" class="user_dialog" title="You have chat with '+to_user_name+'">';
-		modal_content += '<div style="height:400px; background-color:#075E54; color:#333; border:4px solid #ccc; overflow-y: scroll; margin-bottom:24px; padding:16px;" class="chat_history" data-touserid="'+to_user_id+'" id="chat_history_'+to_user_id+'">';
-		// modal_content += fetch_user_chat_history(to_user_id);
-		modal_content += ' class="chat_history" data-touserid="'+to_user_id+'" id="chat_history_'+to_user_id+'">';
-		modal_content += '</div>';
-		modal_content += '<div class="form-group">';
-		modal_content += '<textarea name="chat_message_'+to_user_id+'" id="chat_message_'+to_user_id+'" class="form-control chat_message"></textarea>';
-     	modal_content += '</div><div class="form-group" align="right">';
-		modal_content += '<button type="button" name="send_chat" id="' + to_user_id + '" class="btn send_chat" style="background-color:#25D366; border:none;">' +
+	// 	// var modal_content = '<div style=" background-color:#d4edda; color:#333;" id="user_dialog_'+to_user_id+'" class="user_dialog" title="You have chat with '+to_user_name+'">';
+	// 	modal_content += '<div style="height:400px; background-color:#075E54; color:#333; border:4px solid #ccc; overflow-y: scroll; margin-bottom:24px; padding:16px;" class="chat_history" data-touserid="'+to_user_id+'" id="chat_history_'+to_user_id+'">';
+	// 	// modal_content += fetch_user_chat_history(to_user_id);
+	// 	modal_content += ' class="chat_history" data-touserid="'+to_user_id+'" id="chat_history_'+to_user_id+'">';
+	// 	modal_content += '</div>';
+	// 	modal_content += '<div class="form-group">';
+	// 	modal_content += '<textarea name="chat_message_'+to_user_id+'" id="chat_message_'+to_user_id+'" class="form-control chat_message"></textarea>';
+    //  	modal_content += '</div><div class="form-group" align="right">';
+	// 	modal_content += '<button type="button" name="send_chat" id="' + to_user_id + '" class="btn send_chat" style="background-color:#25D366; border:none;">' +
+    //              '<img src="send.png" alt="Send" style="height:40px; width:60px; margin-right:6px;">' +
+    //              '</button>';
+	// 	$('#user_model_details').html(modal_content);
+
+	// 	fetch_user_chat_history(to_user_id, function() {
+	// 	setTimeout(function() {
+	// 		var chatBox = $('#chat_history_' + to_user_id);
+	// 		chatBox.scrollTop(chatBox[0].scrollHeight);
+	// 	}, 10); // 100ms delay
+	// });
+	// }
+
+
+function make_chat_dialog_box(to_user_id, to_user_name,profile_image)
+{
+var modal_content = '<div style="background-color:#d4edda; color:#075E54;" id="user_dialog_' + to_user_id + '" class="user_dialog" title="">';
+modal_content += '<div style="display: flex; align-items: center; padding: 4px 6px; background-color:rgb(2, 30, 12); color: white; border-bottom: 1px solid #ccc;">';
+modal_content += '<div class="rotating-border2 profile-popup-trigger2" onclick="openProfileModal2(\'' + profile_image + '\')" style="margin-right: 6px;">';
+modal_content += '<img src="' + profile_image + '" onerror="this.src=\'upload.png\'" class="chat-profile-img2" alt="Profile">';
+modal_content += '</div>';
+modal_content += '<span style="font-size: 22px; font-weight: bold; color:rgb(118, 224, 238);">' + to_user_name + '</span>';
+modal_content += '</div>';
+modal_content += '<div style="height:400px; background-color:#075E54; color:#333; border:4px solid #ccc; overflow-y: scroll; margin-bottom:24px; padding:16px;" class="chat_history" data-touserid="'+to_user_id+'" id="chat_history_'+to_user_id+'">';
+modal_content += '</div>';
+modal_content += '<div class="form-group">';
+modal_content += '<textarea name="chat_message_'+to_user_id+'" id="chat_message_'+to_user_id+'" class="form-control chat_message"></textarea>';
+modal_content += '</div><div class="form-group" align="right">';
+modal_content += '<button type="button" name="send_chat" id="' + to_user_id + '" class="btn send_chat" style="background-color:#25D366; border:none;">' +
                  '<img src="send.png" alt="Send" style="height:40px; width:60px; margin-right:6px;">' +
                  '</button>';
-		$('#user_model_details').html(modal_content);
 
-		fetch_user_chat_history(to_user_id, function() {
+	$('#user_model_details').html(modal_content);
+
+	fetch_user_chat_history(to_user_id, function() {
 		setTimeout(function() {
 			var chatBox = $('#chat_history_' + to_user_id);
 			chatBox.scrollTop(chatBox[0].scrollHeight);
-		}, 10); // 100ms delay
+		}, 10);
 	});
-	}
+}
+
+
+
 
 	$(document).on('click', '.start_chat', function(){
 		var to_user_id = $(this).data('touserid');
 		var to_user_name = $(this).data('tousername');
+		var profile_image = $(this).data('profileimage'); // ✅ Get image URL
 		if ($("#group_chat_dialog").dialog("isOpen") === true) {
         $("#group_chat_dialog").dialog("close");
         $('#is_active_group_chat_window').val('no');
@@ -351,7 +607,7 @@ function fetch_user() {
         $(this).dialog('destroy').remove(); // removes from DOM
        });
 
-		make_chat_dialog_box(to_user_id, to_user_name);
+		make_chat_dialog_box(to_user_id, to_user_name,profile_image);
 		$("#user_dialog_"+to_user_id).dialog({
 			autoOpen:false,
 			width:380,

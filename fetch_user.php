@@ -211,6 +211,8 @@ foreach($result as $row)
           data-touserid="'.$row['user_id'].'"
           data-tousername="'.$row['username'].'"
           title="Start chat with '.$row['username'].'"
+          data-profileimage="'.(!empty($row['profile_image']) ? $row['profile_image'] : 'uploads/unknown2.jpg').'"
+          title="Start chat with '.$row['username'].'"
           style="
             background: linear-gradient(to right, rgb(8, 143, 188), rgba(89, 6, 121, 0.95));
             color: white;
