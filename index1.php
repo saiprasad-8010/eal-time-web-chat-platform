@@ -43,7 +43,8 @@ if (!isset($_SESSION['user_id'])) {
 		<script src="https://code.jquery.com/jquery-1.12.4.js"></script>
   		<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
   		<script src="https://cdn.rawgit.com/mervick/emojionearea/master/dist/emojionearea.min.js"></script>
-  		<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.form/4.2.2/jquery.form.js"></script>
+  		<!-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> -->
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.form/4.2.2/jquery.form.js"></script>
 		<script src="https://cdn.jsdelivr.net/npm/jquery-textcomplete@1.3.4/dist/jquery.textcomplete.min.js"></script>
 	</head>
 	<body style="background-color:rgb(215, 240, 233);">
@@ -94,6 +95,12 @@ if (!isset($_SESSION['user_id'])) {
 
 		</div>
 
+		<div id="profileModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+     background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center;">
+  <span id="closeModal" style="position:absolute; top:20px; right:30px; font-size:30px; color:white; cursor:pointer;">&times;</span>
+  <img id="modalImage" src="" style="max-width:80%; max-height:80%; border:5px solid white; border-radius:10px;" />
+</div>
+
     </body>
 </html>
 
@@ -136,6 +143,34 @@ if (!isset($_SESSION['user_id'])) {
 .sofia-fire {
         font-family: "Sofia", sans-serif;
     }
+.profile-popup-trigger {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.profile-popup-trigger:hover {
+  transform: scale(1.1);
+}
+#modalImage {
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  border: 5px solid white;
+  border-radius: 10px;
+  box-shadow: 0 0 15px #fff;
+}
+#profileModal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 9999;
+
+  display: flex;                /* Make it flexbox */
+  justify-content: center;     /* Center horizontally */
+  align-items: center;         /* Center vertically */
+}
 
 </style>
 
@@ -152,18 +187,20 @@ if (!isset($_SESSION['user_id'])) {
 
 			</div>
 			<div class="image_upload">
-				<form id="uploadImage" method="post" action="upload.php">
+				<form id="uploadImage" method="post" enctype="multipart/form-data" action="upload.php">
 					<label for="uploadFile"><img src="upload.png" /></label>
 					<input type="file" name="uploadFile" id="uploadFile" accept=".jpg, .png, .pdf" />
 				</form>
 			</div>
 
 
-			<div id="uploading_status" style="display:none; color: #555; font-size: 14px; margin-left: 10px;">
-  <img src="spinner.gif" style="width: 18px; vertical-align: middle;"> Uploading...
+			<div id="uploading_status" style="display:none; font-size: 20px; color:rgb(2, 93, 6); margin-left: 10px;">
+  <img src="https://i.gifer.com/ZZ5H.gif" style="width: 18px; vertical-align: middle; margin-right: 6px;">
+  <span style="font-weight: bold;">Uploading...</span>
 </div>
 
-		</div>
+<div id="file_preview_area"></div>
+</div>
 	</div>
 	<div class="form-group" align="right">
 		<!-- <button type="button" name="send_group_chat" id="send_group_chat" class="btn btn-info">Send o bhai</button> -->
@@ -193,27 +230,76 @@ $(document).ready(function(){
 		fetch_group_chat_history();
 	}, 500);
 
-	function fetch_user()
-	{
-		$.ajax({
-			url:"fetch_user.php",
-			method:"POST",
-			success:function(data){
-				$('#user_details').html(data);
-			}
-		})
-	}
+$(document).ready(function(){
 
-	function update_last_activity()
-	{
-		$.ajax({
-			url:"update_last_activity.php",
-			success:function()
-			{
+  fetch_user();
 
-			}
-		})
-	}
+  $('#refresh_user_list').on('click', function() {
+    fetch_user();
+  });
+
+  function fetch_user() {
+    $.ajax({
+      url: "fetch_user.php",
+      method: "POST",
+      success: function(data) {
+        $('#user_details').html(data);
+
+        // Attach click handler after content is loaded
+        $('.profile-popup-trigger').on('click', function() {
+          var imgSrc = $(this).data('img');
+          $('#modalImage').attr('src', imgSrc);
+          $('#profileModal').fadeIn();
+        });
+      },
+      error: function() {
+        $('#user_details').html('<p style="color:red;">Failed to load user list</p>');
+      }
+    });
+  }
+
+  // Close modal when clicking the close button or outside the image
+  $('#closeModal, #profileModal').on('click', function(e) {
+    if (e.target.id === 'profileModal' || e.target.id === 'closeModal') {
+      $('#profileModal').fadeOut();
+    }
+  });
+
+});
+
+
+
+function fetch_user() {
+  $.ajax({
+    url: "fetch_user.php",
+    method: "POST",
+    success: function(data) {
+      $('#user_details').html(data);
+
+      // Attach click handler after content is loaded
+      $('.profile-popup-trigger').on('click', function() {
+        var imgSrc = $(this).data('img');
+        $('#modalImage').attr('src', imgSrc);
+        $('#profileModal').fadeIn();
+      });
+    },
+    error: function() {
+      $('#user_details').html('<p style="color:red;">Failed to load user list</p>');
+    }
+  });
+}
+
+
+	 function update_last_activity()
+	 {
+	 	$.ajax({
+	 		url:"update_last_activity.php",
+	 		success:function()
+	 		{
+
+	 		}
+	 	})
+	 }
 
 // 	function update_last_activity() {
 //     $.ajax({
@@ -377,37 +463,179 @@ $(document).ready(function(){
     });
 });
 
+// Initialize emojioneArea (once)
+$(document).ready(function () {
+    $("#group_chat_message").emojioneArea({
+        pickerPosition: "top",
+        tonesStyle: "bullet"
+    });
+});
+
+// $('#send_group_chat').click(function () {
+// 	let htmlContent = $.trim($('#group_chat_message').html());
+// 	let textContent = $.trim($('#group_chat_message').data("emojioneArea").getText());
+// 	let action = 'insert_data';
+
+// 	// Determine which content to send: HTML (possibly containing image) or text
+// 	let chat_message = htmlContent !== '' ? htmlContent : textContent;
+
+// 	if (chat_message !== '') {
+// 		$.ajax({
+// 			url: "group_chat.php",
+// 			method: "POST",
+// 			data: { chat_message: chat_message, action: action },
+// 			success: function (data) {
+// 				// Clear both HTML and emojioneArea to be safe
+// 				$('#group_chat_message').html('');
+// 				if ($('#group_chat_message')[0].emojioneArea) {
+// 					$('#group_chat_message')[0].emojioneArea.setText('');
+// 				}
+
+// 				// Update chat history
+// 				$('#group_chat_history').html(data);
+
+// 				// Scroll to bottom
+// 				var chatBox = $('#group_chat_history');
+// 				chatBox.scrollTop(chatBox[0].scrollHeight);
+// 			}
+// 		});
+// 	} else {
+// 		alert('Type something or select an image');
+// 	}
+// });
+
+
+// $('#uploadFile').on('change', function () {
+//     // Show uploading status
+//     $('#uploading_status').show();
+
+//     // Disable send button
+//     $('#send_group_chat').prop('disabled', true);
+
+//     $('#uploadImage').ajaxSubmit({
+//         target: "#group_chat_message",
+//         resetForm: true,
+//         success: function () {
+//             // Hide uploading status and re-enable send button
+//             $('#uploading_status').hide();
+//             $('#send_group_chat').prop('disabled', false);
+
+//             // Optional: Scroll to bottom
+//             var chatBox = $('#group_chat_history');
+//             chatBox.scrollTop(chatBox[0].scrollHeight);
+//         }
+//     });
+// });
+
+
+
+// When a file is selected
+$('#uploadFile').on('change', function () {
+    const fileInput = this;
+    const file = fileInput.files[0];
+
+    if (!file) return;
+
+    // Show uploading status and disable send button
+    $('#uploading_status').show();
+    $('#send_group_chat').prop('disabled', true);
+
+    const reader = new FileReader();
+
+    reader.onload = function (e) {
+        const previewArea = $('#file_preview_area');
+        let previewHtml = '';
+
+        // Generate preview based on file type
+        if (file.type.startsWith('image/')) {
+            previewHtml = `<img src="${e.target.result}" alt="${file.name}" style="max-width: 150px; max-height: 150px; margin: 5px 0;">`;
+        } else if (file.type === 'application/pdf') {
+            previewHtml = `<a href="${e.target.result}" target="_blank" style="display:block; color:#007bff; margin: 5px 0;">📄 ${file.name}</a>`;
+        } else {
+            previewHtml = `<a href="${e.target.result}" target="_blank" style="display:block; margin: 5px 0;">📁 ${file.name}</a>`;
+        }
+
+        // Add remove button
+        const removeBtn = `
+            <button id="remove_preview_btn" style="
+                margin-left: 10px;
+                padding: 2px 8px;
+                background-color: #dc3545;
+                color: white;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+            ">❌ Remove</button>
+        `;
+
+        previewArea.html(previewHtml + removeBtn);
+
+        // Disable typing area
+        $('#group_chat_message').attr('contenteditable', 'false');
+        if ($('#group_chat_message')[0].emojioneArea) {
+            $('#group_chat_message')[0].emojioneArea.disable();
+        }
+    };
+
+    reader.readAsDataURL(file);
+
+    // Upload file to server
+    $('#uploadImage').ajaxSubmit({
+        target: "#group_chat_message", // inject uploaded HTML here
+        resetForm: true,
+        success: function () {
+            $('#uploading_status').hide();
+            $('#send_group_chat').prop('disabled', false);
+            // Do not clear preview here
+        }
+    });
+});
+
+// Remove Preview Button Handler
+$(document).on('click', '#remove_preview_btn', function () {
+    $('#file_preview_area').html('');
+    $('#uploadFile').val('');
+    $('#group_chat_message').attr('contenteditable', 'true');
+    if ($('#group_chat_message')[0].emojioneArea) {
+        $('#group_chat_message')[0].emojioneArea.enable();
+    }
+    $('#uploading_status').hide();
+    $('#send_group_chat').prop('disabled', false);
+});
+
+// Handle Send Button Click
 $('#send_group_chat').click(function () {
-	let htmlContent = $.trim($('#group_chat_message').html());
-	let textContent = $.trim($('#group_chat_message').data("emojioneArea").getText());
-	let action = 'insert_data';
+    let htmlContent = $.trim($('#group_chat_message').html());
+    let textContent = $.trim($('#group_chat_message').data("emojioneArea")?.getText() || '');
+    let action = 'insert_data';
+    let chat_message = htmlContent !== '' ? htmlContent : textContent;
 
-	// Determine which content to send: HTML (possibly containing image) or text
-	let chat_message = htmlContent !== '' ? htmlContent : textContent;
+    if (chat_message !== '') {
+        $.ajax({
+            url: "group_chat.php",
+            method: "POST",
+            data: { chat_message: chat_message, action: action },
+            success: function (data) {
+                // Clear input and re-enable typing
+                $('#group_chat_message').html('').attr('contenteditable', 'true');
+                if ($('#group_chat_message')[0].emojioneArea) {
+                    $('#group_chat_message')[0].emojioneArea.setText('');
+                    $('#group_chat_message')[0].emojioneArea.enable();
+                }
 
-	if (chat_message !== '') {
-		$.ajax({
-			url: "group_chat.php",
-			method: "POST",
-			data: { chat_message: chat_message, action: action },
-			success: function (data) {
-				// Clear both HTML and emojioneArea to be safe
-				$('#group_chat_message').html('');
-				if ($('#group_chat_message')[0].emojioneArea) {
-					$('#group_chat_message')[0].emojioneArea.setText('');
-				}
+                // Clear preview
+                $('#file_preview_area').html('');
+                $('#uploadFile').val('');
 
-				// Update chat history
-				$('#group_chat_history').html(data);
-
-				// Scroll to bottom
-				var chatBox = $('#group_chat_history');
-				chatBox.scrollTop(chatBox[0].scrollHeight);
-			}
-		});
-	} else {
-		alert('Type something or select an image');
-	}
+                // Update chat history
+                $('#group_chat_history').html(data);
+                const chatBox = $('#group_chat_history');
+                chatBox.scrollTop(chatBox[0].scrollHeight);
+            }
+        });
+    } else {
+        alert('Type something or select an image');
+    }
 });
 
 
@@ -432,8 +660,8 @@ function fetch_user_chat_history(to_user_id, callback = null) {
 
 			const newScrollHeight = chatBox[0].scrollHeight;
 			if (newScrollHeight !== previousScrollHeight) {
-				console.log("change previousScrollHeight");
-				// chatBox.scrollTop(chatBox[0].scrollHeight);
+				 console.log("change previousScrollHeight");
+				 chatBox.scrollTop(chatBox[0].scrollHeight);
 
 			}
 			//console.log(newScrollHeight);
@@ -441,20 +669,12 @@ function fetch_user_chat_history(to_user_id, callback = null) {
 
 
 			if (isNearBottom) {
-				// User was at bottom → keep them at bottom
-				// chatBox.scrollTop(newScrollHeight);
+
 			} else if (newScrollHeight > previousScrollHeight) {
 				// Size increased and user is NOT at bottom
 				console.log("size can increase");
 				chatBox.scrollTop(chatBox[0].scrollHeight);
-
-				// Option 1: Scroll to top (your original idea)
-				// chatBox.scrollTop(previousScrollTop + scrollDiff);
-				// Option 2 (RECOMMENDED): Keep position or show notification
-				// chatBox.scrollTop(previousScrollTop + (newScrollHeight - previousScrollHeight));
 			} else {
-				// Maintain relative scroll position (no major size change)
-				// const scrollDiff = newScrollHeight - previousScrollHeight;
 				console.log("scrollDiff");
 
 				// chatBox.scrollTop(previousScrollTop + scrollDiff);
@@ -468,13 +688,6 @@ function fetch_user_chat_history(to_user_id, callback = null) {
 	});
 }
 
-
-	$('#uploadFile').on('change', function(){
-		$('#uploadImage').ajaxSubmit({
-			target: "#group_chat_message",
-			resetForm: true
-		});
-	});
 
 	$(document).on('click', '.remove_chat', function(){
 		var chat_message_id = $(this).attr('id');
@@ -537,7 +750,7 @@ function fetch_group_chat_history() {
 
 function fetch_unseen_group_message() {
     $.ajax({
-        url: 'fetch_unseen_group.php',
+            url: 'fetch_unseen_group.php',
         method: 'POST',
         success: function(data) {
             $('#unseen_group_message').html(data);

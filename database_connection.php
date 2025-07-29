@@ -353,6 +353,7 @@ function count_unseen_group_message($user_id, $connect)
         FROM chat_message
         WHERE to_user_id = '0'
         AND from_user_id != :user_id
+        AND status = '1'
         AND chat_message_id NOT IN (
             SELECT chat_message_id FROM chat_seen
             WHERE user_id = :user_id
@@ -645,7 +646,7 @@ function fetch_group_chat_history($connect)
 }
 
 
-        echo '<script>console.log("Server time: ' . date('Y-m-d H:i:s') . '");</script>';
+        // echo '<script>console.log("Server time: ' . date('Y-m-d H:i:s') . '");</script>';
         $profile_image = get_user_image($row['from_user_id'], $connect); // ✅ fetch sender's image
 
         if ($row["from_user_id"] == $_SESSION["user_id"])

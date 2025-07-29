@@ -1,6 +1,6 @@
 
 <?php
-//fetck_unseen_group.php
+//fetch_unseen_group.php
 session_start();
 include('database_connection.php');
 

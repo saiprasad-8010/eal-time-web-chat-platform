@@ -20,22 +20,26 @@ session_start();
 $query = "
 SELECT
     l.*,
+    ld.last_activity,
     MAX(cm.timestamp) AS last_message_time
 FROM
     login l
 LEFT JOIN
-    chat_message cm
-    ON (
+    login_details ld ON l.user_id = ld.user_id
+LEFT JOIN
+    chat_message cm ON (
         (l.user_id = cm.from_user_id AND cm.to_user_id = :current_user_id) OR
         (l.user_id = cm.to_user_id AND cm.from_user_id = :current_user_id)
     )
 WHERE
     l.user_id != :current_user_id
+    AND ld.last_activity IS NOT NULL
 GROUP BY
     l.user_id
 ORDER BY
     last_message_time DESC
 ";
+
 $statement = $connect->prepare($query);
 $statement->execute([
     ':current_user_id' => $_SESSION['user_id']
@@ -147,21 +151,31 @@ foreach($result as $row)
 			height: 22px;
 		">● Online</span>';
 	} else {
-		$status = '<span style="
-			background: linear-gradient(to right, rgb(22, 6, 239),rgb(224, 8, 8));
-			color: white;
-			font-size: 10px;
-			font-weight: bold;
-			padding: 5px 10px;
-			border-radius: 8px;
-			line-height: 1;
-			display: inline-block;
-			width: 70px;
-			text-align: center;
-			height: 22px;
-		">● Offline</span>';
-	}
+    if ($user_last_activity !== null) {
+      $formatted_last_seen = date("d M Y, h:i A", strtotime($user_last_activity));
+      $last_seen_text = 'Last seen: ' . $formatted_last_seen;
+  } else {
+      $last_seen_text = 'Last seen: Unknown';
+  }
 
+  $status = '
+  <div style="font-size: 10px; color: #555; margin-bottom: 3px;">
+      '.$last_seen_text.'
+  </div>
+  <span style="
+      background: linear-gradient(to right, rgb(22, 6, 239),rgb(224, 8, 8));
+      color: white;
+      font-size: 10px;
+      font-weight: bold;
+      padding: 5px 10px;
+      border-radius: 8px;
+      line-height: 1;
+      display: inline-block;
+      width: 70px;
+      text-align: center;
+      height: 22px;
+  ">● Offline</span>';
+}
 	// Custom row colors
 	if ($row_index % 2 == 0) {
 		$bg_color = '#ffeeba'; // First row: light yellow
@@ -175,7 +189,10 @@ foreach($result as $row)
   <td>
   <div style="display: flex; align-items: center;">
     <div class="rotating-border" style="margin-right: 10px;">
-      <img src="'.(!empty($row['profile_image']) ? $row['profile_image'] : 'uploads/unknown2.jpg').'" class="chat-profile-img" />
+<img src="'.(!empty($row['profile_image']) ? $row['profile_image'] : 'uploads/unknown2.jpg').'"
+     class="chat-profile-img profile-popup-trigger"
+     data-img="'.(!empty($row['profile_image']) ? $row['profile_image'] : 'uploads/unknown2.jpg').'"
+     alt="Profile Image" />
     </div>
     <div>
   '.(strlen($row['username']) > 9 ? substr($row['username'], 0, 9) . '..' : $row['username']).' '.
