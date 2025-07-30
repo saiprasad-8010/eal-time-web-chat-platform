@@ -116,6 +116,13 @@ if (!isset($_SESSION['user_id'])) {
     ⬇️ Download Profile Photo
   </a>
 </div>
+<div id="profileModal4" onclick="closeProfileModal4()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center; flex-direction: column;">
+<span id="closeModal4" onclick="closeProfileModal4()" style="position:absolute; top:20px; right:30px; font-size:30px; color:white; cursor:pointer;">&times;</span>
+  <img id="modalImage4" src="" alt="Full Profile Image" style="max-width:80%; max-height:80%; border:5px solid white; border-radius:10px; box-shadow:0 0 15px #fff;" />
+  <a id="downloadImageLink4" href="#" download style="margin-top: 10px; padding: 10px 20px; background-color: white; color: black; border-radius: 5px; text-decoration: none; font-weight: bold;">
+    ⬇️ Download This Image
+  </a>
+</div>
 <div id="profileModal3" onclick="closeProfileModal3()" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:9999; justify-content:center; align-items:center; flex-direction: column;">
 <span id="closeModal3" onclick="closeProfileModal3()" style="position:absolute; top:20px; right:30px; font-size:30px; color:white; cursor:pointer;">&times;</span>
   <img id="modalImage3" src="" alt="Full Profile Image" style="max-width:80%; max-height:80%; border:5px solid white; border-radius:10px; box-shadow:0 0 15px #fff;" />
@@ -190,6 +197,35 @@ if (!isset($_SESSION['user_id'])) {
   display: flex;                /* Make it flexbox */
   justify-content: center;     /* Center horizontally */
   align-items: center;         /* Center vertically */
+}
+.chat-img {
+  max-width: 200px;
+  cursor: pointer;
+  border-radius: 10px;
+}
+.whatsappimg-popup-trigger4 {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+#profileModal4 {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#modalImage4 {
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  border: 5px solid white;
+  border-radius: 10px;
+  box-shadow: 0 0 15px #fff;
 }
 .profile-popup-trigger2 {
   cursor: pointer;
@@ -416,6 +452,20 @@ function openProfileModal2(imageSrc) {
 
 function closeProfileModal2() {
   document.getElementById("profileModal2").style.display = "none";
+}
+function openProfileModal4(imageSrc) {
+  const modalImage = document.getElementById("modalImage4");
+  const downloadLink = document.getElementById("downloadImageLink4");
+
+  modalImage.src = imageSrc || 'upload.png';
+  downloadLink.href = imageSrc || 'upload.png';
+  downloadLink.download = 'whatsappimage.jpg'; // You can change filename here
+
+  document.getElementById("profileModal4").style.display = "flex";
+}
+
+function closeProfileModal4() {
+  document.getElementById("profileModal4").style.display = "none";
 }
 $(document).ready(function(){
 

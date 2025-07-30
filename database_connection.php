@@ -1,5 +1,10 @@
 <?php
 
+
+// $connect = new PDO("mysql:host=localhost;dbname=chat;charset=utf8mb4", "root", "");
+// $connect = new PDO("mysql:host=sql306.infinityfree.com;dbname=if0_39177110_sample;charset=utf8mb4", "if0_39177110", "DR8eVmLLLa9");
+//$connect = new PDO("mysql:host=sql101.infinityfree.com;dbname=if0_39581870_sai;charset=utf8mb4", "if0_39581870", "3RqRYPkUSr3W");
+
 //database_connection.php
 
 $connect = new PDO("mysql:host=localhost;dbname=chat;charset=utf8mb4", "root", "");
@@ -255,36 +260,57 @@ function fetch_is_type_status($user_id, $connect)
 	return $output;
 }
 
+// function make_links_clickable($text) {
+
+//     if (preg_match('#upload/[^<>]+\.(pdf|docx?|xlsx?|txt|zip)#i', $text)) {
+//         // alert('Type something or select an image');
+
+//         return $text;
+//     }
+//     if (preg_match('#(upload/[^<>]+\.(jpg|jpeg|png|))#i',$text)) {
+//         // $image_url = $match[1];
+//         // return $text;
+//         $img = htmlspecialchars($match[1], ENT_QUOTES, 'UTF-8');
+//         return '<img src="'.$img.'" class="chat-img profile-popup-trigger2" onclick="openProfileModal(\''.$img.'\')" style="max-width:200px; cursor:pointer; border-radius:10px;" alt="Imagess">';
+//     }
+
+
+//     // Escape + convert line breaks
+//     $text = nl2br(htmlspecialchars($text, ENT_QUOTES, 'UTF-8'));
+
+//     // Convert links to <a> tags
+//     $text = preg_replace_callback(
+//         '#(https?://[^\s<]+)\s?#i',
+//         function ($matches) {
+//             $url = htmlspecialchars($matches[1], ENT_QUOTES, 'UTF-8');
+//             return '<a href="' . $url . '" target="_blank" rel="noopener noreferrer" style="color: #007bff;">' . $url . '</a>';
+//         },
+//         $text
+//     );
+
+//     // Debug: Final processed output
+//     // echo '<script>console.log("make_links_clickable output:", ' . json_encode($text) . ');</script>';
+
+//     return $text;
+// }
+
 function make_links_clickable($text) {
-
-    // Return original if it's an uploaded file/image
-    // if (preg_match('#upload/[^<>\s]+\.(jpg|jpeg|png|gif|webp|pdf|docx?|xlsx?|txt|zip)#i', $text)) {
-        // echo '<script>console.log("Skipped processing, upload detected.");</script>';
-    //     return $text;
-    // }
-        // if (preg_match('#upload/[^<>\s]+\.(pdf|docx?|xlsx?|txt|zip)#i', $text)) {
-    // echo '<script>console.log("make_links_clickable output:", ' . json_encode($text) . ');</script>';
-
-    //     return $text;
-    // }
-
+    // If it's a file (not image), just return plain text
     if (preg_match('#upload/[^<>]+\.(pdf|docx?|xlsx?|txt|zip)#i', $text)) {
-        // alert('Type something or select an image');
-
-        return $text;
-    }
-    if (preg_match('#(upload/[^<>]+\.(jpg|jpeg|png|))#i',$text)) {
-        // $image_url = $match[1];
         return $text;
     }
 
+    // If it's an image, return image with modal view
+    if (preg_match('#(upload/[^<>]+\.(jpg|jpeg|png))#i', $text, $match)) {
+        $img = htmlspecialchars($match[1], ENT_QUOTES, 'UTF-8');
+        return '<img src="'.$img.'" class="chat-img whatsappimg-popup-trigger4" onclick="openProfileModal4(\''.$img.'\')" style="max-width:200px; cursor:pointer; border-radius:10px;" alt="Image">';
+    }
 
-    // Escape + convert line breaks
+    // Convert text safely and make URLs clickable
     $text = nl2br(htmlspecialchars($text, ENT_QUOTES, 'UTF-8'));
 
-    // Convert links to <a> tags
     $text = preg_replace_callback(
-        '#(https?://[^\s<]+)\s?#i',
+        '#(https?://[^\s<]+)#i',
         function ($matches) {
             $url = htmlspecialchars($matches[1], ENT_QUOTES, 'UTF-8');
             return '<a href="' . $url . '" target="_blank" rel="noopener noreferrer" style="color: #007bff;">' . $url . '</a>';
@@ -292,12 +318,8 @@ function make_links_clickable($text) {
         $text
     );
 
-    // Debug: Final processed output
-    // echo '<script>console.log("make_links_clickable output:", ' . json_encode($text) . ');</script>';
-
     return $text;
 }
-
 
 
 
