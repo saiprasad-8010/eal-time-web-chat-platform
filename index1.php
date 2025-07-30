@@ -133,6 +133,7 @@ if (!isset($_SESSION['user_id'])) {
 
 <style>
 
+
 .chat_message_area
 {
 	position: relative;
@@ -141,6 +142,7 @@ if (!isset($_SESSION['user_id'])) {
 	background-color: #FFF;
     border: 5px solid #CCC;
     border-radius: 3px;
+
 }
 
 #group_chat_message
@@ -150,7 +152,64 @@ if (!isset($_SESSION['user_id'])) {
 	min-height: 80px;
 	overflow: auto;
 	padding:6px 24px 6px 12px;
+  overflow-y: auto;
+
 }
+.date-group {
+  width: 100%;
+  margin-bottom: 40px;
+  clear: both;
+  margin-bottom: 40px; smaller space
+  position: relative;
+}
+
+.sticky-date-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background:rgb(22, 243, 224);
+  padding: 8px 15px;
+  margin: 30px auto; /* adds space above & below, centers horizontally */
+  font-weight: bold;
+  color: #333;
+  border-radius: 20px;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  width: fit-content;
+  max-width: 80%;
+  margin: 0 auto; /* ⬅️ center horizontally */
+  text-align: center;
+}
+/* Make sure messages are block-aligned */
+.date-group ul.list-unstyled {
+  padding-left: 0;
+  margin: 0;
+  list-style: none;
+  overflow: hidden;
+  width: 100%;
+}
+
+/* Chat message bubble */
+.date-group li {
+  display: block;
+  clear: both;
+  margin-bottom: 10px;
+  padding: 10px;
+  border-radius: 15px;
+  width: 90%;
+  margin-top: 10px;
+  margin-bottom: 10px;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* Ensure container scroll doesn't clip */
+#chat_history_area {
+  overflow-y: auto;
+  height: 100%;
+  padding-bottom: 50px; /* space for sticky */
+}
+
+
 .image_upload
 {
 	position: absolute;
@@ -390,7 +449,6 @@ if (!isset($_SESSION['user_id'])) {
   z-index: 1;
   margin: 4px;
 }
-
 </style>
 
 <div id="group_chat_dialog" style="background-color:#d4edda;"title="Group Chat Window">
@@ -540,28 +598,6 @@ function fetch_user() {
     }
   });
 }
-
-
-// function fetch_user() {
-//   $.ajax({
-//     url: "fetch_user.php",
-//     method: "POST",
-//     success: function(data) {
-//       $('#user_details').html(data);
-
-//       // Attach click handler after content is loaded
-//       $('.profile-popup-trigger').on('click', function() {
-//         var imgSrc = $(this).data('img');
-//         $('#modalImage').attr('src', imgSrc);
-//         $('#profileModal').fadeIn();
-//       });
-//     },
-//     error: function() {
-//       $('#user_details').html('<p style="color:red;">Failed to load user list</p>');
-//     }
-//   });
-// }
-
 
 	 function update_last_activity()
 	 {

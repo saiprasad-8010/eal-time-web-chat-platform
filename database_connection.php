@@ -39,7 +39,7 @@ function fetch_user_chat_history($from_user_id, $to_user_id, $connect)
     $statement = $connect->prepare($query);
     $statement->execute();
     $result = $statement->fetchAll();
-    $output = '<ul class="list-unstyled">';
+    $output = '';
 
     $last_message_date = '';
 
@@ -56,6 +56,9 @@ function fetch_user_chat_history($from_user_id, $to_user_id, $connect)
 
         // ✅ Add date divider when date changes
         if ($message_date !== $last_message_date) {
+            if ($last_message_date !== '') {
+                $output .= '</ul></div>';
+            }
             $today = date('Y-m-d');
             $yesterday = date('Y-m-d', strtotime('-1 day'));
 
@@ -67,12 +70,15 @@ function fetch_user_chat_history($from_user_id, $to_user_id, $connect)
                 $formatted_date = date('d M Y', $message_time);
             }
 
-            $output .= '
-            <li style="text-align:center; margin:20px 0;">
-                <span style="background:#e2e2e2; color:#333; padding:5px 15px; border-radius:20px; font-size:13px; display:inline-block;">
-                    '.$formatted_date.'
-                </span>
-            </li>';
+            // $output .= '
+            // <li style="text-align:center; margin:20px 0;">
+            //     <span style="background:#e2e2e2; color:#333; padding:5px 15px; border-radius:20px; font-size:13px; display:inline-block;">
+            //         '.$formatted_date.'
+            //     </span>
+            // </li>';
+            $output .= '<div class="date-group">
+            <div class="sticky-date-header">'.$formatted_date.'</div>
+                <ul class="list-unstyled">';
 
             $last_message_date = $message_date;
         }
@@ -158,7 +164,9 @@ function fetch_user_chat_history($from_user_id, $to_user_id, $connect)
     ";
     $statement = $connect->prepare($query);
     $statement->execute();
-
+    if ($last_message_date !== '') {
+        $output .= '</ul></div>';
+    }
     return $output;
 }
 
@@ -479,6 +487,11 @@ function make_links_clickable($text) {
 //     return $output;
 // }
 
+
+
+
+
+
 function fetch_group_chat_history($connect)
 {
     $query = "
@@ -490,7 +503,7 @@ function fetch_group_chat_history($connect)
     $statement->execute();
     $result = $statement->fetchAll();
 
-    $output = '<ul class="list-unstyled">';
+    $output = '';
     $last_message_date = '';
 
     foreach ($result as $row)
@@ -507,6 +520,10 @@ function fetch_group_chat_history($connect)
         // ✅ Insert date divider if date has changed
        // ✅ Insert date divider if date has changed
     if ($message_date !== $last_message_date) {
+        if ($last_message_date !== '') {
+            $output .= '</ul></div>';
+        }
+
          $today = date('Y-m-d');
          $yesterday = date('Y-m-d', strtotime('-1 day'));
 
@@ -518,12 +535,9 @@ function fetch_group_chat_history($connect)
         $formatted_date = date('d M Y', $message_time);
     }
 
-    $output .= '
-    <li style="text-align:center; margin:20px 0;">
-        <span style="background:#e2e2e2; color:#333; padding:5px 15px; border-radius:20px; font-size:13px; display:inline-block;">
-            '.$formatted_date.'
-        </span>
-    </li>';
+    $output .= '<div class="date-group">
+        <div class="sticky-date-header">'.$formatted_date.'</div>
+            <ul class="list-unstyled">';
     $last_message_date = $message_date;
 }
 
@@ -638,11 +652,12 @@ function fetch_group_chat_history($connect)
             </p>
         </li>';
     }
-
+    if ($last_message_date !== '') {
+        $output .= '</ul></div>';
+    }
     $output .= '</ul>';
     return $output;
 }
-
 
 function mark_group_messages_read($user_id, $connect)
 {
