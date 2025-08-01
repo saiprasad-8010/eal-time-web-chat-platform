@@ -17,8 +17,11 @@ if (!empty($_FILES)) {
                     // Show a link or icon to open/download the PDF
                     // echo '<p><a href="' . $target_path . '" target="_blank">📄 View Uploaded PDFss</a></p><br />';
                     // echo '<p><a href="' . $target_path . '" target="_blank">📄 <span style="font-size:16px; font-family:Arial, sans-serif; font-weight:bold;">DOWNLOAD PDF</span></a></p><br />';
-                     echo '<p contenteditable="false"><a href="' . $target_path . '" target="_blank" download style="text-decoration: none; font-size: 16px; font-family: Arial, sans-serif; font-weight: bold;">📄 DOWNLOAD PDF</a></p><br />';
-                } else {
+                    //  echo '<p contenteditable="false"><a href="' . $target_path . '" target="_blank" download style="text-decoration: none; font-size: 16px; font-family: Arial, sans-serif; font-weight: bold;">📄 123DOWNLOAD PDF</a></p><br />';
+                    $filename = basename($_FILES['uploadFile']['name']);
+echo '<p contenteditable="false"><a href="' . $target_path . '" target="_blank" download style="text-decoration: none; font-size: 16px; font-family: Arial, sans-serif; font-weight: bold;">📄 ' . htmlspecialchars($filename) . '</a></p>';
+
+                    } else {
                     // Show the image as before
                     echo '<p><img src="' . $target_path . '" class="img-thumbnail" width="200" height="160" /></p><br />';
                 }

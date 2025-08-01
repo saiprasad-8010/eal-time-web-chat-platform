@@ -512,6 +512,62 @@ function fetch_group_chat_history($connect)
         $chat_message = '';
         $style = '';
         $read_status = '';
+        $reply_preview = '';
+
+        if (!empty($row['reply_to'])) {
+            $reply_query = "
+                SELECT chat_message, from_user_id
+                FROM chat_message
+                WHERE chat_message_id = '".$row['reply_to']."'
+                LIMIT 1
+            ";
+            $reply_stmt = $connect->prepare($reply_query);
+            $reply_stmt->execute();
+            $reply_data = $reply_stmt->fetch(PDO::FETCH_ASSOC);
+
+            if ($reply_data) {
+                $reply_author = get_user_name($reply_data['from_user_id'], $connect);
+                $reply_html = $reply_data['chat_message'];
+                $reply_text = strip_tags($reply_html);
+
+                // Try to extract image src from HTML
+                preg_match('/<img[^>]+src=["\']([^"\']+)["\']/', $reply_html, $image_matches);
+                $image_src = $image_matches[1] ?? '';
+
+                // File detection
+                $is_image = false;
+                $is_pdf = false;
+
+                if (!empty($image_src) && preg_match('/\.(jpg|jpeg|png|gif)$/i', $image_src)) {
+                    $is_image = true;
+                } elseif (preg_match('/\.pdf$/i', $reply_text)) {
+                    $is_pdf = true;
+                }
+
+                // Build preview
+                if ($is_image) {
+                    $reply_preview = '
+                        <div class="reply-preview image-layout">
+                            <div class="reply-img">
+                                <img src="'.$image_src.'" alt="image">
+                            </div>
+                            <div class="reply-content">
+                                <div class="reply-author"> Reply to: '.$reply_author.'</div>
+                                <div class="reply-text">Photo</div>
+                            </div>
+                        </div>';
+                }
+                else {
+                    // Regular text
+                    $reply_text = (strlen($reply_text) > 80) ? substr($reply_text, 0, 80) . '...' : $reply_text;
+                    $reply_preview = '
+                        <div class="reply-preview">
+                            <div class="reply-author">📌 Reply to: '.$reply_author.'</div>
+                            <div class="reply-text">'.$reply_text.'</div>
+                        </div>';
+                }
+            }
+        }
 
         $current_time = time();
         $message_time = strtotime($row['timestamp']);
@@ -644,7 +700,10 @@ function fetch_group_chat_history($connect)
           <p style="margin:0;">
             <span style="display:inline-block; margin-top:8px;">'.$user_name.'</span>
             <br><br>
-                <span style="display:block; text-align: justify;">'.$chat_message.'</span>
+          '.$reply_preview.'<span style="display:block; text-align: justify;">'.$chat_message.'</span>
+          <br><a href="javascript:void(0);" onclick="setReply(' . $row['chat_message_id'] . ', \'' .
+            htmlspecialchars(get_user_name($row['from_user_id'], $connect), ENT_QUOTES) . '\', \'' .
+            htmlspecialchars(strip_tags($row['chat_message']), ENT_QUOTES) . '\')">🔁 Reply</a>
                 '.$read_status.'
                 <div style="font-size:11px;">
                     <em>'.date('d M Y, h:i A', strtotime($row['timestamp'])).'</em>
@@ -658,6 +717,9 @@ function fetch_group_chat_history($connect)
     $output .= '</ul>';
     return $output;
 }
+
+
+
 
 function mark_group_messages_read($user_id, $connect)
 {
