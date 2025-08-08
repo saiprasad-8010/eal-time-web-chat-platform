@@ -50,6 +50,7 @@ function fetch_user_chat_history($from_user_id, $to_user_id, $connect)
         $style = '';
         $read_status = '';
         $profile_image = '';
+        $reply_preview = '';
 
         $message_time = strtotime($row['timestamp']);
         $message_date = date('Y-m-d', $message_time);
@@ -82,7 +83,55 @@ function fetch_user_chat_history($from_user_id, $to_user_id, $connect)
 
             $last_message_date = $message_date;
         }
+        if (!empty($row['reply_to'])) {
+            $reply_query = "
+                SELECT chat_message, from_user_id
+                FROM chat_message
+                WHERE chat_message_id = '".$row['reply_to']."'
+                LIMIT 1
+            ";
+            $reply_stmt = $connect->prepare($reply_query);
+            $reply_stmt->execute();
+            $reply_data = $reply_stmt->fetch(PDO::FETCH_ASSOC);
 
+            if ($reply_data) {
+                $reply_author = get_user_name($reply_data['from_user_id'], $connect);
+                $reply_html = $reply_data['chat_message'];
+                $reply_text = strip_tags($reply_html);
+
+                preg_match('/<img[^>]+src=["\']([^"\']+)["\']/', $reply_html, $image_matches);
+                $image_src = $image_matches[1] ?? '';
+
+                $is_image = false;
+                $is_pdf = false;
+
+                if (!empty($image_src) && preg_match('/\.(jpg|jpeg|png|gif)$/i', $image_src)) {
+                    $is_image = true;
+                } elseif (preg_match('/\.pdf$/i', $reply_text)) {
+                    $is_pdf = true;
+                }
+
+                if ($is_image) {
+                    $reply_preview = '
+                        <div class="reply-preview image-layout" style="margin-bottom:5px;">
+                            <div class="reply-img" style="float:left; margin-right:10px;">
+                                <img src="'.$image_src.'" alt="image" style="max-width:50px; max-height:50px;">
+                            </div>
+                            <div class="reply-content">
+                                <div class="reply-author">Reply to: '.$reply_author.'</div>
+                                <div class="reply-text">📷 Photo</div>
+                            </div>
+                        </div><div style="clear:both;"></div>';
+                } else {
+                    $reply_text = (strlen($reply_text) > 80) ? substr($reply_text, 0, 80) . '...' : $reply_text;
+                    $reply_preview = '
+                        <div class="reply-preview" style="background:rgba(233, 148, 246, 0.96); border-left:3px solid #888; padding:5px 10px; margin-bottom:5px;">
+                            <div class="reply-author" style="font-weight:bold;">📌 Reply to: '.$reply_author.'</div>
+                            <div class="reply-text">'.$reply_text.'</div>
+                        </div>';
+                }
+            }
+        }
         $can_delete = ($row['status'] == '1');
 
         if($row["from_user_id"] == $from_user_id)
@@ -133,21 +182,73 @@ function fetch_user_chat_history($from_user_id, $to_user_id, $connect)
             $style = 'background-color:#ffffff; float:left; text-align:left;';
         }
 
-        $output .= '
-        <li style="clear:both; margin-bottom:10px; padding:10px; border-radius:15px; width:90%; '.$style.'">
-          <div class="rotating-border3 profile-popup-trigger3" onclick="openProfileModal3(\''.$profile_image.'\')" style="float:left; margin-right:10px;">
-            <img src="'.$profile_image.'" onerror="this.src=\'upload.png\'" class="chat-profile-img3" alt="Profile">
-          </div>
-          <p style="margin:0;">
-            <span style="display:inline-block; margin-top:8px;">'.$user_name.'</span>
-            <br><br>
-            <span style="display:block; text-align: justify;">'.$chat_message.'</span>
-            '.$read_status.'
-            <div style="font-size:11px;"><br>
-              <em>'.date('d M Y, h:i A', strtotime($row['timestamp'])).'</em>
-            </div>
-          </p>
-        </li>';
+        // $output .= '
+        // <li style="clear:both; margin-bottom:10px; padding:10px; border-radius:15px; width:90%; '.$style.'">
+        //   <div class="rotating-border3 profile-popup-trigger3" onclick="openProfileModal3(\''.$profile_image.'\')" style="float:left; margin-right:10px;">
+        //     <img src="'.$profile_image.'" onerror="this.src=\'upload.png\'" class="chat-profile-img3" alt="Profile">
+        //   </div>
+        //   <p style="margin:0;">
+        //     <span style="display:inline-block; margin-top:8px;">'.$user_name.'</span>
+        //     <br><br>
+        //     '.$reply_preview.'
+        //     <span style="display:block; text-align: justify;">'.$chat_message.'</span>
+        //     '.$read_status.'
+        //     <div style="font-size:11px;"><br>
+        //       <em>'.date('d M Y, h:i A', strtotime($row['timestamp'])).'</em>
+        //     </div>
+        //   </p>
+        // </li>';
+//         $output .= '
+// <li style="clear:both; margin-bottom:10px; padding:10px; border-radius:15px; width:90%; '.$style.'">
+//   <div class="rotating-border3 profile-popup-trigger3" onclick="openProfileModal3(\''.$profile_image.'\')" style="float:left; margin-right:10px;">
+//     <img src="'.$profile_image.'" onerror="this.src=\'upload.png\'" class="chat-profile-img3" alt="Profile">
+//   </div>
+//   <p style="margin:0;">
+//     <span style="display:inline-block; margin-top:8px;">'.$user_name.'</span>
+//     <br><br>
+//     '.$reply_preview.'
+//     <span style="display:block; text-align: justify;">'.$chat_message.'</span>
+//     <br>
+//     <a href="javascript:void(0);" onclick="setReply2(' . $row['chat_message_id'] . ', \'' .
+//   $to_user_id . '\', \'' .
+//   htmlspecialchars(get_user_name($row['from_user_id'], $connect), ENT_QUOTES) . '\', \'' .
+//   htmlspecialchars(strip_tags($row['chat_message']), ENT_QUOTES) . '\')">
+// 🔁 Reply</a>
+//     '.$read_status.'
+//     <div style="font-size:11px; margin-top:5px;">
+//       <em>'.date('d M Y, h:i A', strtotime($row['timestamp'])).'</em>
+//     </div>
+//   </p>
+// </li>';
+$output .= '
+<li style="clear:both; margin-bottom:10px; padding:10px; border-radius:15px; width:90%; '.$style.'">
+  <div class="rotating-border3 profile-popup-trigger3" onclick="openProfileModal3(\''.$profile_image.'\')" style="float:left; margin-right:10px;">
+    <img src="'.$profile_image.'" onerror="this.src=\'upload.png\'" class="chat-profile-img3" alt="Profile">
+  </div>
+  <p style="margin:0;">
+    <span style="display:inline-block; margin-top:8px;">'.$user_name.'</span>
+    <br><br>
+    '.$reply_preview.'
+    <span style="display:block; text-align: justify;">'.$chat_message.'</span>
+    <br>';
+
+if ($row["status"] != '2') {
+    $output .= '
+    <a href="javascript:void(0);" onclick="setReply2(' . $row['chat_message_id'] . ', \'' .
+      $to_user_id . '\', \'' .
+      htmlspecialchars(get_user_name($row['from_user_id'], $connect), ENT_QUOTES) . '\', \'' .
+      htmlspecialchars(strip_tags($row['chat_message']), ENT_QUOTES) . '\')">
+    🔁 Reply</a>';
+}
+
+$output .= '
+    '.$read_status.'
+    <div style="font-size:11px; margin-top:5px;">
+      <em>'.date('d M Y, h:i A', strtotime($row['timestamp'])).'</em>
+    </div>
+  </p>
+</li>';
+
 
     }
 
@@ -693,23 +794,31 @@ function fetch_group_chat_history($connect)
         }
 
         $output .= '
-       <li style="clear:both; margin-bottom:10px; padding:10px; border-radius:15px; width:90%; '.$style.'">
-          <div class="rotating-border3 profile-popup-trigger3" onclick="openProfileModal3(\''.$profile_image.'\')" style="float:left; margin-right:10px;">
+    <li style="clear:both; margin-bottom:10px; padding:10px; border-radius:15px; width:90%; '.$style.'">
+        <div class="rotating-border3 profile-popup-trigger3" onclick="openProfileModal3(\''.$profile_image.'\')" style="float:left; margin-right:10px;">
             <img src="'.$profile_image.'" onerror="this.src=\'upload.png\'" class="chat-profile-img3" alt="Profile">
-          </div>
-          <p style="margin:0;">
+        </div>
+        <p style="margin:0;">
             <span style="display:inline-block; margin-top:8px;">'.$user_name.'</span>
             <br><br>
-          '.$reply_preview.'<span style="display:block; text-align: justify;">'.$chat_message.'</span>
-          <br><a href="javascript:void(0);" onclick="setReply(' . $row['chat_message_id'] . ', \'' .
-            htmlspecialchars(get_user_name($row['from_user_id'], $connect), ENT_QUOTES) . '\', \'' .
-            htmlspecialchars(strip_tags($row['chat_message']), ENT_QUOTES) . '\')">🔁 Reply</a>
-                '.$read_status.'
-                <div style="font-size:11px;">
-                    <em>'.date('d M Y, h:i A', strtotime($row['timestamp'])).'</em>
-                </div>
-            </p>
-        </li>';
+            '.$reply_preview.'
+            <span style="display:block; text-align: justify;">'.$chat_message.'</span>
+            <br>';
+
+if ($row['status'] != '2') {
+    $output .= '<a href="javascript:void(0);" onclick="setReply(' . $row['chat_message_id'] . ', \'' .
+        htmlspecialchars(get_user_name($row['from_user_id'], $connect), ENT_QUOTES) . '\', \'' .
+        htmlspecialchars(strip_tags($row['chat_message']), ENT_QUOTES) . '\')">🔁 Reply</a>';
+}
+
+$output .= '
+            '.$read_status.'
+            <div style="font-size:11px;">
+                <em>'.date('d M Y, h:i A', strtotime($row['timestamp'])).'</em>
+            </div>
+        </p>
+    </li>';
+
     }
     if ($last_message_date !== '') {
         $output .= '</ul></div>';

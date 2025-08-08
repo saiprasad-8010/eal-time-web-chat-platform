@@ -133,7 +133,7 @@ if (!isset($_SESSION['user_id'])) {
 
 <style>
   .reply-preview.file-layout {
-  background-color: #f1f1f1;
+  background-color:rgb(243, 206, 206);
   border-left: 4px solid #4caf50; /* Green bar */
   padding: 8px 12px;
   margin: 6px 0;
@@ -145,7 +145,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 .reply-preview {
-  background-color: #f1f1f1;
+  background-color:rgb(207, 154, 229);
   padding: 6px;
   border-left: 3px solid #25D366;
   margin-bottom: 5px;
@@ -530,8 +530,6 @@ if (!isset($_SESSION['user_id'])) {
 		<button type="button" name="send_group_chat" id="send_group_chat" class="btn btn-info "	style="background-color:#25D366; border:none;">
 	<img src="send.png" alt="Send" style="height:40px; width: 60px; margin-right:6px;">
 </button>
-
-
 	</div>
 </div>
 <script>
@@ -553,6 +551,26 @@ function cancelReply() {
   $('#reply_user').text('');
   $('#reply_text').text('');
   $('#reply_preview_container').hide();
+}
+function setReply2(message_id, user_id, username, message) {
+  console.log("Replying to message ID:", message_id);
+  var chatBox = $('#chat_history_' + user_id);
+	chatBox.scrollTop(chatBox[0].scrollHeight);
+
+  if (typeof message !== "string") {
+    message = ''; // Prevent crash
+  }
+  $('#reply_to_id_' + user_id).val(message_id); // store chat_message_id, not user_id
+  $('#reply_user_' + user_id).text(username);
+  $('#reply_text_' + user_id).text(message.length > 80 ? message.substring(0, 80) + '...' : message);
+  $('#reply_preview_container_' + user_id).show();
+}
+
+function cancelReply2(user_id) {
+  $('#reply_to_id_' + user_id).val('');
+  $('#reply_user_' + user_id).text('');
+  $('#reply_text_' + user_id).text('');
+  $('#reply_preview_container_' + user_id).hide();
 }
 
   function openProfileModal3(imageSrc) {
@@ -630,7 +648,7 @@ $(document).ready(function(){
         });
       },
       error: function() {
-        $('#user_details').html('<p style="color:red;">Failed to load user list</p>');
+        // $('#user_details').html('<p style="color:red;">Failed to load user list</p>');
       }
     });
   }
@@ -660,7 +678,7 @@ function fetch_user() {
       });
     },
     error: function() {
-      $('#user_details').html('<p style="color:red;">Failed to load user list</p>');
+      // $('#user_details').html('<p style="color:red;">Failed to load user list</p>');
     }
   });
 }
@@ -689,33 +707,77 @@ function fetch_user() {
 //     });
 // }
 
-function make_chat_dialog_box(to_user_id, to_user_name,profile_image)
-{
-var modal_content = '<div style="background-color:#d4edda; color:#075E54;" id="user_dialog_' + to_user_id + '" class="user_dialog" title="">';
-modal_content += '<div style="display: flex; align-items: center; padding: 4px 6px; background-color:rgb(2, 30, 12); color: white; border-bottom: 1px solid #ccc;">';
-modal_content += '<div class="rotating-border2 profile-popup-trigger2" onclick="openProfileModal2(\'' + profile_image + '\')" style="margin-right: 6px;">';
-modal_content += '<img src="' + profile_image + '" onerror="this.src=\'upload.png\'" class="chat-profile-img2" alt="Profile">';
-modal_content += '</div>';
-modal_content += '<span style="font-size: 22px; font-weight: bold; color:rgb(118, 224, 238);">' + to_user_name + '</span>';
-modal_content += '</div>';
-modal_content += '<div style="height:400px; background-color:#075E54; color:#333; border:4px solid #ccc; overflow-y: scroll; margin-bottom:24px; padding:16px;" class="chat_history" data-touserid="'+to_user_id+'" id="chat_history_'+to_user_id+'">';
-modal_content += '</div>';
-modal_content += '<div class="form-group">';
-modal_content += '<textarea name="chat_message_'+to_user_id+'" id="chat_message_'+to_user_id+'" class="form-control chat_message"></textarea>';
-modal_content += '</div><div class="form-group" align="right">';
-modal_content += '<button type="button" name="send_chat" id="' + to_user_id + '" class="btn send_chat" style="background-color:#25D366; border:none;">' +
-                 '<img src="send.png" alt="Send" style="height:40px; width:60px; margin-right:6px;">' +
-                 '</button>';
+// function make_chat_dialog_box(to_user_id, to_user_name,profile_image)
+// {
+// var modal_content = '<div style="background-color:#d4edda; color:#075E54;" id="user_dialog_' + to_user_id + '" class="user_dialog" title="">';
+// modal_content += '<div style="display: flex; align-items: center; padding: 4px 6px; background-color:rgb(2, 30, 12); color: white; border-bottom: 1px solid #ccc;">';
+// modal_content += '<div class="rotating-border2 profile-popup-trigger2" onclick="openProfileModal2(\'' + profile_image + '\')" style="margin-right: 6px;">';
+// modal_content += '<img src="' + profile_image + '" onerror="this.src=\'upload.png\'" class="chat-profile-img2" alt="Profile">';
+// modal_content += '</div>';
+// modal_content += '<span style="font-size: 22px; font-weight: bold; color:rgb(118, 224, 238);">' + to_user_name + '</span>';
+// modal_content += '</div>';
+// modal_content += '<div style="height:400px; background-color:#075E54; color:#333; border:4px solid #ccc; overflow-y: scroll; margin-bottom:24px; padding:16px;" class="chat_history" data-touserid="'+to_user_id+'" id="chat_history_'+to_user_id+'">';
+// modal_content += '</div>';
+// modal_content += '<div class="form-group">';
+// modal_content += '<textarea name="chat_message_'+to_user_id+'" id="chat_message_'+to_user_id+'" class="form-control chat_message"></textarea>';
+// modal_content += '</div><div class="form-group" align="right">';
+// modal_content += '<button type="button" name="send_chat" id="' + to_user_id + '" class="btn send_chat" style="background-color:#25D366; border:none;">' +
+//                  '<img src="send.png" alt="Send" style="height:40px; width:60px; margin-right:6px;">' +
+//                  '</button>';
 
-	$('#user_model_details').html(modal_content);
+// 	$('#user_model_details').html(modal_content);
 
-	fetch_user_chat_history(to_user_id, function() {
-		setTimeout(function() {
-			var chatBox = $('#chat_history_' + to_user_id);
-			chatBox.scrollTop(chatBox[0].scrollHeight);
-		}, 10);
-	});
+// 	fetch_user_chat_history(to_user_id, function() {
+// 		setTimeout(function() {
+// 			var chatBox = $('#chat_history_' + to_user_id);
+// 			chatBox.scrollTop(chatBox[0].scrollHeight);
+// 		}, 10);
+// 	});
+// }
+
+
+
+function make_chat_dialog_box(to_user_id, to_user_name, profile_image) {
+  var modal_content = '<div style="background-color:#d4edda; color:#075E54;" id="user_dialog_' + to_user_id + '" class="user_dialog" title="">';
+  modal_content += '<div style="display: flex; align-items: center; padding: 4px 6px; background-color:rgb(2, 30, 12); color: white; border-bottom: 1px solid #ccc;">';
+  modal_content += '<div class="rotating-border2 profile-popup-trigger2" onclick="openProfileModal2(\'' + profile_image + '\')" style="margin-right: 6px;">';
+  modal_content += '<img src="' + profile_image + '" onerror="this.src=\'upload.png\'" class="chat-profile-img2" alt="Profile">';
+  modal_content += '</div>';
+  modal_content += '<span style="font-size: 22px; font-weight: bold; color:rgb(118, 224, 238);">' + to_user_name + '</span>';
+  modal_content += '</div>';
+
+  // ✅ Chat history container
+  modal_content += '<div style="height:400px; background-color:#075E54; color:#333; border:4px solid #ccc; overflow-y: scroll; margin-bottom:24px; padding:16px;" class="chat_history" data-touserid="'+to_user_id+'" id="chat_history_'+to_user_id+'">';
+  modal_content += '</div>';
+
+  // ✅ Reply preview container
+  modal_content += '<div id="reply_preview_container_' + to_user_id + '" style="display: none; background-color: #f0f0f0; border-left: 4px solid rgb(138, 37, 211); padding: 8px; margin-bottom: 5px;">';
+  modal_content += '<strong id="reply_user_' + to_user_id + '"></strong><br>';
+  modal_content += '<span id="reply_text_' + to_user_id + '" style="font-size: 12px;"></span>';
+  modal_content += '<button onclick="cancelReply2(' + to_user_id + ')" style="float:right; border:none; background:none; margin-top: -20px; margin-right: -8px;">❌</button>';
+  modal_content += '</div>';
+
+  // ✅ Hidden reply_to input
+  modal_content += '<input type="hidden" id="reply_to_id_' + to_user_id + '" value="">';
+
+  // ✅ Message input textarea
+  modal_content += '<div class="form-group">';
+  modal_content += '<textarea name="chat_message_' + to_user_id + '" id="chat_message_' + to_user_id + '" class="form-control chat_message"></textarea>';
+  modal_content += '</div><div class="form-group" align="right">';
+  modal_content += '<button type="button" name="send_chat" id="' + to_user_id + '" class="btn send_chat" style="background-color:#25D366; border:none;">' +
+                   '<img src="send.png" alt="Send" style="height:40px; width:60px; margin-right:6px;">' +
+                   '</button>';
+
+  $('#user_model_details').html(modal_content);
+
+  fetch_user_chat_history(to_user_id, function() {
+    setTimeout(function() {
+      var chatBox = $('#chat_history_' + to_user_id);
+      chatBox.scrollTop(chatBox[0].scrollHeight);
+    }, 10);
+  });
 }
+
 
 
 
@@ -749,34 +811,70 @@ modal_content += '<button type="button" name="send_chat" id="' + to_user_id + '"
 		});
 	});
 
-	$(document).on('click', '.send_chat', function(){
-		var to_user_id = $(this).attr('id');
-		var chat_message = $.trim($('#chat_message_'+to_user_id).val());
-		if(chat_message != '')
-		{
-			$.ajax({
-				url:"insert_chat.php",
-				method:"POST",
-				data:{to_user_id:to_user_id, chat_message:chat_message},
-				success:function(data)
-				{
-					//$('#chat_message_'+to_user_id).val('');
-					var element = $('#chat_message_'+to_user_id).emojioneArea();
-					element[0].emojioneArea.setText('');
-					$('#chat_history_'+to_user_id).html(data);
-					// $('#chat_history_'+to_user_id).scrollTop($('#chat_history_'+to_user_id)[0].scrollHeight); // scroll to bottom
-					var chatBox = $('#chat_history_' + to_user_id);
-					chatBox.scrollTop(chatBox[0].scrollHeight);
+	// $(document).on('click', '.send_chat', function(){
+	// 	var to_user_id = $(this).attr('id');
+	// 	var chat_message = $.trim($('#chat_message_'+to_user_id).val());
+	// 	if(chat_message != '')
+	// 	{
+	// 		$.ajax({
+	// 			url:"insert_chat.php",
+	// 			method:"POST",
+	// 			data:{to_user_id:to_user_id, chat_message:chat_message},
+	// 			success:function(data)
+	// 			{
+	// 				//$('#chat_message_'+to_user_id).val('');
+	// 				var element = $('#chat_message_'+to_user_id).emojioneArea();
+	// 				element[0].emojioneArea.setText('');
+	// 				$('#chat_history_'+to_user_id).html(data);
+	// 				// $('#chat_history_'+to_user_id).scrollTop($('#chat_history_'+to_user_id)[0].scrollHeight); // scroll to bottom
+	// 				var chatBox = $('#chat_history_' + to_user_id);
+	// 				chatBox.scrollTop(chatBox[0].scrollHeight);
 
-				}
+	// 			}
 
-			})
-		}
-		else
-		{
-			alert('Type something');
-		}
-	});
+	// 		})
+	// 	}
+	// 	else
+	// 	{
+	// 		alert('Type something');
+	// 	}
+	// });
+  $(document).on('click', '.send_chat', function(){
+    var to_user_id = $(this).attr('id');
+    var chat_message = $.trim($('#chat_message_'+to_user_id).val());
+    var reply_to = $('#reply_to_id_' + to_user_id).val(); // ✅ get reply_to
+
+    if(chat_message != '')
+    {
+        $.ajax({
+            url:"insert_chat.php",
+            method:"POST",
+            data:{
+                to_user_id: to_user_id,
+                chat_message: chat_message,
+                reply_to: reply_to // ✅ send it
+            },
+            success:function(data)
+            {
+                var element = $('#chat_message_'+to_user_id).emojioneArea();
+                element[0].emojioneArea.setText('');
+
+                $('#chat_history_'+to_user_id).html(data);
+
+                var chatBox = $('#chat_history_' + to_user_id);
+                chatBox.scrollTop(chatBox[0].scrollHeight);
+
+                // ✅ Clear the reply preview after sending
+                cancelReply2(to_user_id);
+            }
+        })
+    }
+    else
+    {
+        alert('Type something');
+    }
+});
+
 
 	function update_chat_history_data()
 	{
@@ -1010,7 +1108,7 @@ function fetch_user_chat_history(to_user_id, callback = null) {
 				console.log("size can increase");
 				chatBox.scrollTop(chatBox[0].scrollHeight);
 			} else {
-				console.log("scrollDiff");
+				// console.log("scrollDiff");
 
 				// chatBox.scrollTop(previousScrollTop + scrollDiff);
 			}

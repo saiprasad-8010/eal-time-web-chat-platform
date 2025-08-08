@@ -1,45 +1,33 @@
-$('#send_group_chat').click(function () {
-    let htmlContent = $.trim($('#group_chat_message').html());
-    let textContent = $.trim($('#group_chat_message').data("emojioneArea")?.getText() || '');
-    let action = 'insert_data';
-    let chat_message = htmlContent !== '' ? htmlContent : textContent;
-    let replyTo = $('#reply_to_id').val();
+<?php
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 
-    if (chat_message !== '') {
-        $.ajax({
-            url: "group_chat.php",
-            method: "POST",
-            data: {
-                chat_message: chat_message,
-                action: action,
-                reply_to: replyTo
-            },
-            success: function (data) {
-                $('#group_chat_message').html('').attr('contenteditable', 'true');
-                if ($('#group_chat_message')[0].emojioneArea) {
-                    $('#group_chat_message')[0].emojioneArea.setText('');
-                    $('#group_chat_message')[0].emojioneArea.enable();
-                }
+// insert_chat.php
 
-                $('#file_preview_area').html('');
-                $('#uploadFile').val('');
-                $('#reply_to_id').val('');
-                $('#reply_preview_container').hide();
+include('database_connection.php');
+session_start();
 
-                $('#group_chat_history').html(data);
-                // Optional: Scroll to bottom
-                // const chatBox = $('#group_chat_history');
-                // chatBox.scrollTop(chatBox[0].scrollHeight);
-                setTimeout(() => {
-                    const chatBox = $('#group_chat_history');
-                    chatBox.scrollTop(chatBox[0].scrollHeight);
-                }, 50);
-            },
-            // error: function (xhr, status, error) {
-            //     // You may choose to handle error display here
-            // }
-        });
-    } else {
-        alert('Type something or select an image');
-    }
-});
+// Get the reply_to value if set, otherwise null
+$reply_to = !empty($_POST['reply_to']) ? $_POST['reply_to'] : null;
+
+// Build the data array including reply_to
+$data = array(
+	':to_user_id'    => $_POST['to_user_id'],
+	':from_user_id'  => $_SESSION['user_id'],
+	':chat_message'  => $_POST['chat_message'],
+	':status'        => '1',
+	':reply_to'      => $reply_to,
+);
+
+// Updated query with reply_to column
+$query = "
+INSERT INTO chat_message (to_user_id, from_user_id, chat_message, status, reply_to)
+VALUES (:to_user_id, :from_user_id, :chat_message, :status, :reply_to)
+";
+
+$statement = $connect->prepare($query);
+
+if ($statement->execute($data)) {
+	echo fetch_user_chat_history($_SESSION['user_id'], $_POST['to_user_id'], $connect);
+}
+?>
