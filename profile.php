@@ -112,26 +112,29 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 }
 ?>
 
-
 <!DOCTYPE html>
 <html>
 <head>
     <title>Edit Profile</title>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
 
     <!-- Bootstrap CSS -->
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" />
 
     <!-- Bootstrap Icons -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
+    />
 
     <style>
         body {
-            background: linear-gradient(to right, rgba(145, 186, 212, 0.98), rgba(146, 98, 194, 0.8));        }
+            background: linear-gradient(to right, rgba(145, 186, 212, 0.98), rgba(146, 98, 194, 0.8));
+        }
         .card {
             border: none;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
             border-radius: 12px;
         }
         .profile-img {
@@ -140,6 +143,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             border-radius: 50%;
             object-fit: cover;
             border: 2px solid #ddd;
+            max-width: 100%;
+            height: auto;
         }
         .btn-success {
             background-color: #28a745;
@@ -171,7 +176,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <body>
 <div class="container mt-5">
     <div class="row justify-content-center">
-        <div class="col-md-8">
+        <!-- Add col-12 to ensure full width on small devices -->
+        <div class="col-12 col-md-8">
             <div class="card p-4">
                 <h3 class="mb-4 text-center text-primary">Edit Profile</h3>
 
@@ -180,15 +186,23 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <form method="post" enctype="multipart/form-data">
                     <div class="form-group">
                         <label class="font-weight-bold">Username</label>
-                        <input type="text" name="username" class="form-control"
-                               required value="<?php echo htmlspecialchars($user['username'] ?? ''); ?>">
+                        <input
+                          type="text"
+                          name="username"
+                          class="form-control"
+                          required
+                          value="<?php echo htmlspecialchars($user['username'] ?? ''); ?>"
+                        />
                     </div>
 
                     <div class="form-group">
-                        <label class="font-weight-bold">Profile Image</label><br>
-                        <img src="<?php echo !empty($user['profile_image']) && file_exists($user['profile_image']) ? $user['profile_image'] : 'uploads/unknown2.jpg'; ?>"
-                             alt="Profile" class="profile-img mb-2"><br>
-                        <input type="file" name="profile_image" class="form-control-file mt-2">
+                        <label class="font-weight-bold">Profile Image</label><br />
+                        <img
+                          src="<?php echo !empty($user['profile_image']) && file_exists($user['profile_image']) ? $user['profile_image'] : 'uploads/unknown2.jpg'; ?>"
+                          alt="Profile"
+                          class="profile-img img-fluid mb-2"
+                        /><br />
+                        <input type="file" name="profile_image" class="form-control-file mt-2" />
                         <small class="form-text text-muted">Leave blank to keep current image.</small>
                     </div>
 
@@ -198,8 +212,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     <div class="form-group">
                         <label class="font-weight-bold">Current Password</label>
                         <div class="position-relative">
-                            <input type="password" name="current_password" class="form-control password-field"
-                                   placeholder="Enter current password">
+                            <input
+                              type="password"
+                              name="current_password"
+                              class="form-control password-field"
+                              placeholder="Enter current password"
+                            />
                             <i class="bi bi-eye-slash password-toggle" onclick="togglePassword(this)"></i>
                         </div>
                     </div>
@@ -208,8 +226,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     <div class="form-group">
                         <label class="font-weight-bold">New Password</label>
                         <div class="position-relative">
-                            <input type="password" name="new_password" class="form-control password-field"
-                                   placeholder="Enter new password">
+                            <input
+                              type="password"
+                              name="new_password"
+                              class="form-control password-field"
+                              placeholder="Enter new password"
+                            />
                             <i class="bi bi-eye-slash password-toggle" onclick="togglePassword(this)"></i>
                         </div>
                     </div>
@@ -218,15 +240,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     <div class="form-group">
                         <label class="font-weight-bold">Confirm New Password</label>
                         <div class="position-relative">
-                            <input type="password" name="confirm_password" class="form-control password-field"
-                                   placeholder="Re-enter new password">
+                            <input
+                              type="password"
+                              name="confirm_password"
+                              class="form-control password-field"
+                              placeholder="Re-enter new password"
+                            />
                             <i class="bi bi-eye-slash password-toggle" onclick="togglePassword(this)"></i>
                         </div>
                         <small class="form-text text-muted">Leave blank if you don't want to change password.</small>
                     </div>
-                        <button type="submit" class="btn btn-success">Update Profile</button>
-                        </div>
-                    </div>
+
+                    <button type="submit" class="btn btn-success">Update Profile</button>
                 </form>
             </div>
         </div>
@@ -243,6 +268,5 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         icon.classList.toggle("bi-eye-slash");
     }
 </script>
-
 </body>
 </html>

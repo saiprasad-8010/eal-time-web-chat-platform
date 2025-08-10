@@ -55,36 +55,43 @@ if (!isset($_SESSION['user_id'])) {
              Talk Fast. Talk Free.
              </h2>
 			<div class="row">
-				<div class="col-md-8 col-sm-6">
-					<h4 style="font-family: Arial, sans-serif; font-weight: bold; font-size: 15px; color:rgb(179, 8, 142);">Group Chat Here</h4>
-				</div>
+			<div class="col-15" style="text-align: right;">
+  <p>
+     <?php echo $_SESSION['username']; ?> -
+    <a href="profile.php">👤 Profile</a><br>
+    <a href="logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </p>
+</div>
 
-				<div class="col-md-2 col-sm-3 d-flex align-items-center">
-    <input type="hidden" id="is_active_group_chat_window" value="no" />
 
-    <button type="button" name="group_chat" id="group_chat" class="btn btn-primary btn-md">
-        Group Chat
-    </button>
-
+			</div>
+      <div class="search-box">
+  <input type="text" id="userSearch" placeholder="Search or start new chat">
+</div>
+<!-- <div class="search-box2"> -->
+<div class="search-box2" id="groupChatContainer" style="cursor: pointer;">
+<input class="search-box2"type="hidden" id="is_active_group_chat_window" value="no" />
+<!-- <img class="profileModal2" src="uploads/groupicon.jpg" alt="Group Chat Icon"
+     style="width: 55px; height: 55px; object-fit: cover; border-radius: 50%;"> -->
+     <img
+    class="profileModal2"
+    src="uploads/groupicon.jpg"
+    alt="Group Chat Icon"
+    style="width: 55px; height: 55px; object-fit: cover; border-radius: 50%; cursor: pointer;"
+    onclick="event.stopPropagation();openProfileModal2('uploads/groupicon.jpg')">
+<button type="button" name="group_chat" id="group_chat" class="btn btn-primary btn-md"
+        style="background-color: rgb(108, 135, 164); ; color: white; font-size: 20px;font-weight: bold;">
+    Group Chat
+</button>
     <span id="unseen_group_message" style="margin-left: 0px; color: white; padding: 3px 7px; border-radius: 15px; font-size: 25px;"  >
         <?php echo count_unseen_group_message($_SESSION['user_id'],$connect); ?>
     </span>
 </div>
 
-
-				<div class="col-md-2 col-sm-3">
-				<p align="right">
-                  Hi - <?php echo $_SESSION['username']; ?> -
-                  <!-- <a href="profile.php">Profile</a> |
-                  <a href="logout.php">Logout</a> -->
-				  <a href="profile.php">👤 Profile</a><br>
-                <a href="logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a>
-
-
-                </p>
-
-				</div>
-			</div>
+<!-- This part gets replaced by fetch_user() -->
+<div class="user-list">
+<div id="user_details"></div>
+</div>
 			<div class="table-responsive">
 
 				<div id="user_details"></div>
@@ -127,11 +134,178 @@ if (!isset($_SESSION['user_id'])) {
 <span id="closeModal3" onclick="closeProfileModal3()" style="position:absolute; top:20px; right:30px; font-size:30px; color:white; cursor:pointer;">&times;</span>
   <img id="modalImage3" src="" alt="Full Profile Image" style="max-width:80%; max-height:80%; border:5px solid white; border-radius:10px; box-shadow:0 0 15px #fff;" />
 </div>
-
     </body>
 </html>
 
 <style>
+.search-filter {
+    background-color: rgb(13, 13, 13);
+    padding: 6px;
+    padding-top: 2px; /* Only top padding */
+    width: 100%;              /* Make it fill available space */
+    max-width: 1100px;        /* Don't exceed your large layout width */
+    display: flex;            /* Use flex for auto wrapping */
+    flex-wrap: wrap;          /* Allow buttons to wrap on small screens */
+    gap: 10px;
+    justify-content: flex-start;
+    align-items: center;
+    box-sizing: border-box;   /* Prevent overflow from padding */
+}
+.search-filter .btn {
+    border-radius: 10px; /* Fully rounded */
+}
+
+
+.user-list {
+    max-width: 1100px;
+    font-family: Arial, sans-serif;
+    max-height: 430px;    /* max height for ~5 users */
+    overflow-y: auto;     /* enable vertical scroll */
+    scrollbar-width: none; /* Firefox */
+    padding-top: 0;       /* remove any top padding */
+    margin-top: 0;        /* remove any top margin */
+    background: #000000;  /* solid black background */
+}
+
+
+.user-list > *:first-child {
+    margin-top: 0 !important;
+}
+
+/* Chrome/Edge scrollbar style */
+.user-list::-webkit-scrollbar {
+  display: none;
+}
+/* WhatsApp style search box */
+.search-box2 {
+    padding: 8px;
+    background:rgb(108, 135, 164); /* WhatsApp dark background */
+    border-bottom: 1px solid #2a2f32;
+    position: relative;
+    max-width: 1100px; /* limit width */
+}
+/* .search-box2:hover {
+    background: rgb(209, 190, 221);
+} */
+.search-box {
+    padding: 8px;
+    background: #111b21; /* WhatsApp dark background */
+    border-bottom: 1px solid #2a2f32;
+    position: relative;
+    max-width: 1100px; /* limit width */
+}
+.search-box input {
+    width: 100%;
+    padding: 8px 32px; /* space for icon */
+    border: none;
+    outline: none;
+    border-radius: 20px;
+    background:rgb(211, 229, 240); /* WhatsApp search field background */
+    color:rgb(11, 60, 91);
+    font-size: 14px;
+}
+.search-box input::placeholder {
+    color: #8696a0;
+}
+.search-box::before {
+    content: "\1F50D"; /* magnifying glass icon */
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: #8696a0;
+}
+
+.user-item {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+    cursor: pointer;
+    background: rgba(16, 16, 17, 0.96);
+}
+.user-item:hover {
+    background: rgb(60, 54, 55);
+}
+.user-avatar {
+    position: relative;
+    margin-right: 15px;
+}
+.user-avatar img {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.online-dot {
+    position: absolute;
+    bottom: 3px;
+    right: 3px;
+    width: 10px;
+    height: 10px;
+    background:rgb(11, 246, 97);
+    border: 2px solid white;
+    border-radius: 50%;
+}
+/* .user-info {
+    flex: 1;
+} */
+.user-info {
+    flex: 1;
+    color: #ffffff; /* Bright white text */
+}
+
+.user-info .user-name {
+    font-weight: bold;
+    color: #f5f5f5; /* Slightly off-white for softer brightness */
+}
+
+.user-info .user-lastseen {
+    color: #dddddd; /* Light gray for secondary text */
+}
+.user-name {
+    font-weight: bold;
+    font-size: 14px;
+    color: white;
+}
+.user-lastseen {
+    font-size: 12px;
+    color: gray;
+}
+.user-meta {
+    text-align: right;
+    font-size: 12px;
+    color: gray;
+}
+
+.unread-badge {
+    display: inline-block;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    font-size: 22px;
+    color: white;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 26px;
+    margin-top: 5px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   .reply-preview.file-layout {
   background-color:rgb(243, 206, 206);
   border-left: 4px solid #4caf50; /* Green bar */
@@ -533,6 +707,27 @@ if (!isset($_SESSION['user_id'])) {
 	</div>
 </div>
 <script>
+// Attach event listener to the entire div
+document.getElementById('groupChatContainer').addEventListener('click', function() {
+    // Trigger the same action as clicking the button
+    document.getElementById('group_chat').click();
+});
+
+let currentSearch = "";
+
+// Attach search listener ONCE
+$(document).on('keyup', '#userSearch', function() {
+    currentSearch = $(this).val().toLowerCase();
+    filterUserList();
+});
+
+function filterUserList() {
+    $('#user_details .user-item').each(function() {
+        let name = $(this).find('.user-name').text().toLowerCase();
+        $(this).toggle(name.includes(currentSearch));
+    });
+}
+
 // Called when user clicks "Reply" on a message
 // Called when user clicks "Reply" on a message
 function setReply(id, username, message) {
@@ -634,11 +829,16 @@ $(document).ready(function(){
   });
 
   function fetch_user() {
+    let container = document.querySelector('.user-list'); // scrollable container
+    let scrollPos = container.scrollTop;
     $.ajax({
       url: "fetch_user.php",
       method: "POST",
       success: function(data) {
         $('#user_details').html(data);
+        let maxScroll = container.scrollHeight - container.clientHeight;
+      container.scrollTop = Math.min(scrollPos, maxScroll);
+        filterUserList(); // Reapply search after reload
 
         // Attach click handler after content is loaded
         $('.profile-popup-trigger').on('click', function() {
@@ -664,11 +864,16 @@ $(document).ready(function(){
 
 
 function fetch_user() {
+  let container = document.querySelector('.user-list'); // scrollable container
+  let scrollPos = container.scrollTop;
   $.ajax({
     url: "fetch_user.php",
     method: "POST",
     success: function(data) {
       $('#user_details').html(data);
+      let maxScroll = container.scrollHeight - container.clientHeight;
+      container.scrollTop = Math.min(scrollPos, maxScroll);
+      filterUserList(); // Reapply search after reload
 
       $('.profile-popup-trigger').on('click', function() {
         var imgSrc = $(this).data('img');

@@ -363,7 +363,8 @@ function fetch_is_type_status($user_id, $connect)
 	{
 		if($row["is_type"] == 'yes')
 		{
-			$output = ' - <small><em><span class="text-muted">Typing...</span></em></small>';
+			// $output = ' - <small><em><span class="text-muted">Typing...</span></em></small>';
+            $output = '<small><em><span style="color: #25D366; font-weight: bold;">Typing...</span></em></small>';
 		}
 	}
 	return $output;
