@@ -48,48 +48,47 @@ if (!isset($_SESSION['user_id'])) {
 		<script src="https://cdn.jsdelivr.net/npm/jquery-textcomplete@1.3.4/dist/jquery.textcomplete.min.js"></script>
 	</head>
 	<body style="background-color:rgb(215, 240, 233);">
-		       <div class="container">
+	 <div class="container">
 			<br />
 
 			<h2 align="center" class="font-effect-fire sofia-fire" style="font-size: 34px; font-weight: bold; color:rgb(5, 83, 126);">
              Talk Fast. Talk Free.
-             </h2>
-			<div class="row">
-			<div class="col-15" style="text-align: right;">
-  <p>
-     <?php echo $_SESSION['username']; ?> -
-    <a href="profile.php">👤 Profile</a><br>
-    <a href="logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a>
-  </p>
-</div>
+      </h2>
 
-
-			</div>
       <div class="search-box">
+       <div class="login-logout-option">
+       <?php echo $_SESSION['username']; ?>  -
+      <a href="profile.php">👤 Profile</a>
+      <a href="logout.php"><i class="fas fa-sign-out-alt"></i> Logout</a>
+</div>
   <input type="text" id="userSearch" placeholder="Search or start new chat">
 </div>
+<!-- NEW: Filter buttons -->
+<div class="search-filter">
+    <button type="button" class="btn btn-outline-primary btn-sm active" data-filter="all">All</button>
+    <button type="button" class="btn btn-outline-warning btn-sm" data-filter="unread">Unread</button>
+    <button type="button" class="btn btn-outline-info btn-sm" data-filter="online">Online Users</button>
+    <button type="button" class="btn btn-outline-success btn-sm" data-filter="groups">Groups</button>
+</div>
+
 <!-- <div class="search-box2"> -->
+<div class="user-list">
 <div class="search-box2" id="groupChatContainer" style="cursor: pointer;">
 <input class="search-box2"type="hidden" id="is_active_group_chat_window" value="no" />
-<!-- <img class="profileModal2" src="uploads/groupicon.jpg" alt="Group Chat Icon"
-     style="width: 55px; height: 55px; object-fit: cover; border-radius: 50%;"> -->
-     <img
+    <img
     class="profileModal2"
     src="uploads/groupicon.jpg"
     alt="Group Chat Icon"
     style="width: 55px; height: 55px; object-fit: cover; border-radius: 50%; cursor: pointer;"
     onclick="event.stopPropagation();openProfileModal2('uploads/groupicon.jpg')">
 <button type="button" name="group_chat" id="group_chat" class="btn btn-primary btn-md"
-        style="background-color: rgb(108, 135, 164); ; color: white; font-size: 20px;font-weight: bold;">
+        style="background-color: rgb(8, 8, 8); ; color: white; font-size: 20px;font-weight: bold; border: none;">
     Group Chat
 </button>
-    <span id="unseen_group_message" style="margin-left: 0px; color: white; padding: 3px 7px; border-radius: 15px; font-size: 25px;"  >
-        <?php echo count_unseen_group_message($_SESSION['user_id'],$connect); ?>
-    </span>
+ <span id="unseen_group_message">
+ </span>
 </div>
-
-<!-- This part gets replaced by fetch_user() -->
-<div class="user-list">
+<!-- <div class="user-list"> -->
 <div id="user_details"></div>
 </div>
 			<div class="table-responsive">
@@ -138,6 +137,14 @@ if (!isset($_SESSION['user_id'])) {
 </html>
 
 <style>
+#unseen_group_message {
+    margin-left: auto; /* pushes to right */
+    color: white;
+    padding: 3px 7px;
+    border-radius: 15px;
+    font-size: 25px;
+    margin-top: 15px; /* move down 5px */
+}
 .search-filter {
     background-color: rgb(13, 13, 13);
     padding: 6px;
@@ -167,7 +174,6 @@ if (!isset($_SESSION['user_id'])) {
     background: #000000;  /* solid black background */
 }
 
-
 .user-list > *:first-child {
     margin-top: 0 !important;
 }
@@ -178,15 +184,39 @@ if (!isset($_SESSION['user_id'])) {
 }
 /* WhatsApp style search box */
 .search-box2 {
+    display: flex;
     padding: 8px;
-    background:rgb(108, 135, 164); /* WhatsApp dark background */
-    border-bottom: 1px solid #2a2f32;
+    /* border-top: 1px solid white; */
+    background:rgb(11, 11, 11); /* WhatsApp dark background */
+    border-bottom: 1px solid white;
     position: relative;
     max-width: 1100px; /* limit width */
 }
 /* .search-box2:hover {
     background: rgb(209, 190, 221);
 } */
+.login-logout-option {
+    display: flex;
+    justify-content: flex-end; /* Align items to the right */
+    gap: 10px; /* Even spacing between links */
+    align-items: center; /* Vertical centering */
+    padding-bottom: 5px; /* Add bottom padding */
+    color: white; /* White text */
+    font-weight: bold; /* Bold text */
+    font-size: 20px;
+}
+
+.login-logout-option a {
+    font-size: 16px; /* Set font size for both links */
+}
+
+.login-logout-option a:first-child {
+    color: #4CAF50; /* Green for profile/login */
+}
+
+.login-logout-option a:last-child {
+    color: #f44336; /* Red for logout */
+}
 .search-box {
     padding: 8px;
     background: #111b21; /* WhatsApp dark background */
@@ -211,7 +241,8 @@ if (!isset($_SESSION['user_id'])) {
     content: "\1F50D"; /* magnifying glass icon */
     position: absolute;
     left: 20px;
-    top: 50%;
+    top: 70%;
+    /* bottom: 60px; */
     transform: translateY(-50%);
     font-size: 14px;
     color: #8696a0;
@@ -225,9 +256,7 @@ if (!isset($_SESSION['user_id'])) {
     cursor: pointer;
     background: rgba(16, 16, 17, 0.96);
 }
-.user-item:hover {
-    background: rgb(60, 54, 55);
-}
+
 .user-avatar {
     position: relative;
     margin-right: 15px;
@@ -291,21 +320,6 @@ if (!isset($_SESSION['user_id'])) {
     line-height: 26px;
     margin-top: 5px;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
   .reply-preview.file-layout {
   background-color:rgb(243, 206, 206);
   border-left: 4px solid #4caf50; /* Green bar */
@@ -707,6 +721,7 @@ if (!isset($_SESSION['user_id'])) {
 	</div>
 </div>
 <script>
+
 // Attach event listener to the entire div
 document.getElementById('groupChatContainer').addEventListener('click', function() {
     // Trigger the same action as clicking the button
@@ -714,18 +729,56 @@ document.getElementById('groupChatContainer').addEventListener('click', function
 });
 
 let currentSearch = "";
-
 // Attach search listener ONCE
 $(document).on('keyup', '#userSearch', function() {
     currentSearch = $(this).val().toLowerCase();
     filterUserList();
 });
-
+let currentFilter1 = "all";
+$(".search-filter button").on("click", function () {
+      currentFilter1 = $(this).data("filter"); // assumes button has data-filter="all"/"unread" etc.
+});
 function filterUserList() {
     $('#user_details .user-item').each(function() {
         let name = $(this).find('.user-name').text().toLowerCase();
         $(this).toggle(name.includes(currentSearch));
     });
+    // Exact match (case-insensitive, ignores extra spaces)
+    let groupChatName = "group chat";
+    if (currentFilter1 === "all") {
+      console.log('all click #########################');
+        let groupChatName = "group chat";
+        if (groupChatName.includes(currentSearch)) {
+            $("#groupChatContainer").show();
+        } else if (currentSearch === "") {
+            $("#groupChatContainer").show(); // Show by default if no search
+        } else {
+            $("#groupChatContainer").hide();
+        }
+    }
+    if (currentFilter1 === "groups") {
+      console.log('all groups #########################');
+        let groupChatName = "group chat";
+        if (groupChatName.includes(currentSearch)) {
+            $("#groupChatContainer").show();
+        } else if (currentSearch === "") {
+            $("#groupChatContainer").show(); // Show by default if no search
+        } else {
+            $("#groupChatContainer").hide();
+        }
+    }
+    const unseenCount = parseInt($('#unseen_group_message').text(), 10) || 0;
+    if (currentFilter1 === "unread" && unseenCount > 0) {
+      console.log('all unread #########################');
+        let groupChatName = "group chat";
+        if (groupChatName.includes(currentSearch)) {
+            $("#groupChatContainer").show();
+        } else if (currentSearch === "") {
+            $("#groupChatContainer").show(); // Show by default if no search
+        } else {
+            $("#groupChatContainer").hide();
+        }
+    }
 }
 
 // Called when user clicks "Reply" on a message
@@ -810,83 +863,207 @@ $(document).ready(function(){
         pickerPosition: "top",
         toneStyle: "bullet"
     });
+//   let currentFilter = "all";
 
-	fetch_user();
+//   document.addEventListener("DOMContentLoaded", function () {
+//     // Initial load
+//     fetch_user(currentFilter);
 
-	setInterval(function(){
-		update_last_activity();
-		fetch_user();
-		update_chat_history_data();
-		fetch_group_chat_history();
-	}, 500);
+//     // Click handler for filter buttons
+//     document.querySelectorAll(".search-filter button").forEach(btn => {
+//         btn.addEventListener("click", function () {
+//             // Mark active button
+//             document.querySelectorAll(".search-filter button").forEach(b => b.classList.remove("active"));
+//             this.classList.add("active");
 
-$(document).ready(function(){
+//             // Save and reload
+//             currentFilter = this.getAttribute("data-filter");
+//             fetch_user(currentFilter);
+//         });
+//     });
+// 	// fetch_user();
+//   fetch_user(currentFilter);
+// 	setInterval(function(){
+// 		update_last_activity();
+// 		// fetch_user();
+//     fetch_user(currentFilter);
+// 		update_chat_history_data();
+// 		fetch_group_chat_history();
+// 	}, 500);
 
-  fetch_user();
+// $(document).ready(function(){
 
-  $('#refresh_user_list').on('click', function() {
-    fetch_user();
-  });
+//   // fetch_user();
+//   fetch_user(currentFilter);
 
-  function fetch_user() {
-    let container = document.querySelector('.user-list'); // scrollable container
-    let scrollPos = container.scrollTop;
-    $.ajax({
-      url: "fetch_user.php",
-      method: "POST",
-      success: function(data) {
-        $('#user_details').html(data);
-        let maxScroll = container.scrollHeight - container.clientHeight;
-      container.scrollTop = Math.min(scrollPos, maxScroll);
-        filterUserList(); // Reapply search after reload
+//   $('#refresh_user_list').on('click', function() {
+//     // fetch_user();
+//     fetch_user(currentFilter);
+//   });
 
-        // Attach click handler after content is loaded
-        $('.profile-popup-trigger').on('click', function() {
-          var imgSrc = $(this).data('img');
-          $('#modalImage').attr('src', imgSrc);
-          $('#profileModal').fadeIn();
-        });
-      },
-      error: function() {
-        // $('#user_details').html('<p style="color:red;">Failed to load user list</p>');
-      }
+//   function fetch_user(filter) {
+//     let container = document.querySelector('.user-list'); // scrollable container
+//     let scrollPos = container.scrollTop;
+//     $.ajax({
+//       url: "fetch_user.php",
+//       // method: "POST",
+//       method: "GET", // GET so we can pass params
+//         data: { filter: filter },
+//       success: function(data) {
+//         $('#user_details').html(data);
+//         let maxScroll = container.scrollHeight - container.clientHeight;
+//       container.scrollTop = Math.min(scrollPos, maxScroll);
+//         filterUserList(); // Reapply search after reload
+
+//         // Attach click handler after content is loaded
+//         $('.profile-popup-trigger').on('click', function() {
+//           var imgSrc = $(this).data('img');
+//           $('#modalImage').attr('src', imgSrc);
+//           $('#profileModal').fadeIn();
+//         });
+//       },
+//       error: function() {
+//         // $('#user_details').html('<p style="color:red;">Failed to load user list</p>');
+//       }
+//     });
+//   }
+
+//   // Close modal when clicking the close button or outside the image
+//   $('#closeModal, #profileModal').on('click', function(e) {
+//     if (e.target.id === 'profileModal' || e.target.id === 'closeModal') {
+//       $('#profileModal').fadeOut();
+//     }
+//   });
+
+// });
+
+
+// function fetch_user(filter) {
+//   let container = document.querySelector('.user-list'); // scrollable container
+//   let scrollPos = container.scrollTop;
+//   $.ajax({
+//     url: "fetch_user.php",
+//     // method: "POST",
+//     method: "GET", // GET so we can pass params
+//     data: { filter: filter },
+//     success: function(data) {
+//       $('#user_details').html(data);
+//       let maxScroll = container.scrollHeight - container.clientHeight;
+//       container.scrollTop = Math.min(scrollPos, maxScroll);
+//       filterUserList(); // Reapply search after reload
+
+//       $('.profile-popup-trigger').on('click', function() {
+//         var imgSrc = $(this).data('img');
+//         $('#modalImage').attr('src', imgSrc);
+//         $('#downloadImageLink').attr('href', imgSrc);
+//         $('#profileModal').fadeIn();
+//       });
+//     },
+//     error: function() {
+//       // $('#user_details').html('<p style="color:red;">Failed to load user list</p>');
+//     }
+//   });
+// }
+
+let currentFilter = "all";
+// Click handler for filter buttons
+$(document).ready(function () {
+    // Initial load
+    fetch_user(currentFilter);
+    $(".search-filter button").on("click", function () {
+    // Reset all buttons to their original outline classes
+    $(".search-filter button").each(function () {
+        const filter = $(this).data("filter");
+        // console.log(currentFilter);
+        if (filter === "all") {
+            $(this).removeClass("btn-warning").addClass("btn-outline-primary");
+        } else if (filter === "unread") {
+            $(this).removeClass("btn-warning").addClass("btn-outline-warning");
+        } else if (filter === "online") {
+            $(this).removeClass("btn-warning").addClass("btn-outline-info");
+        }else if (filter === "groups") {
+            $(this).removeClass("btn-warning").addClass("btn-outline-success");
+        }
     });
-  }
 
-  // Close modal when clicking the close button or outside the image
-  $('#closeModal, #profileModal').on('click', function(e) {
-    if (e.target.id === 'profileModal' || e.target.id === 'closeModal') {
-      $('#profileModal').fadeOut();
+    // For the clicked button, set solid color class and remove outline class
+    const clickedFilter = $(this).data("filter");
+    if (clickedFilter === "all") {
+        $(this).removeClass("btn-outline-primary").addClass("btn-warning");
+    } else if (clickedFilter === "unread") {
+        $(this).removeClass("btn-outline-warning").addClass("btn-warning");
+    } else if (clickedFilter === "online") {
+        $(this).removeClass("btn-outline-info").addClass("btn-warning");
+    } else if (clickedFilter === "groups") {
+        $(this).removeClass("btn-outline-success").addClass("btn-warning");
     }
-  });
 
+    currentFilter = clickedFilter;
+    if (currentFilter === "unread") {
+        // Get the unseen group message count (parse as integer)
+        const unseenCount = parseInt($('#unseen_group_message').text(), 10) || 0;
+        if (unseenCount > 0) {
+            $('#groupChatContainer').show();
+        } else {
+            $('#groupChatContainer').hide();
+        }
+    } else {
+        // For other filters, always show the container (or you can customize)
+        $('#groupChatContainer').show();
+    }
+    if (currentFilter === "online"){
+      $('#groupChatContainer').hide();
+    }
+    fetch_user(currentFilter);
 });
 
+    // Refresh user list button
+    $("#refresh_user_list").on("click", function () {
+        fetch_user(currentFilter);
+    });
 
-function fetch_user() {
-  let container = document.querySelector('.user-list'); // scrollable container
-  let scrollPos = container.scrollTop;
-  $.ajax({
-    url: "fetch_user.php",
-    method: "POST",
-    success: function(data) {
-      $('#user_details').html(data);
-      let maxScroll = container.scrollHeight - container.clientHeight;
-      container.scrollTop = Math.min(scrollPos, maxScroll);
-      filterUserList(); // Reapply search after reload
+    // Auto-refresh every 500ms
+    setInterval(function () {
+        update_last_activity();
+        fetch_user(currentFilter);
+        update_chat_history_data();
+        fetch_group_chat_history();
+    }, 500);
 
-      $('.profile-popup-trigger').on('click', function() {
-        var imgSrc = $(this).data('img');
-        $('#modalImage').attr('src', imgSrc);
-        $('#downloadImageLink').attr('href', imgSrc);
-        $('#profileModal').fadeIn();
-      });
-    },
-    error: function() {
-      // $('#user_details').html('<p style="color:red;">Failed to load user list</p>');
-    }
-  });
+    // Close modal
+    $("#closeModal, #profileModal").on("click", function (e) {
+        if (e.target.id === "profileModal" || e.target.id === "closeModal") {
+            $("#profileModal").fadeOut();
+        }
+    });
+});
+
+function fetch_user(filter) {
+    let container = document.querySelector('.user-list');
+    let scrollPos = container.scrollTop;
+
+    $.ajax({
+        url: "fetch_user.php",
+        method: "GET",
+        data: { filter: filter },
+        success: function (data) {
+            $("#user_details").html(data);
+
+            let maxScroll = container.scrollHeight - container.clientHeight;
+            container.scrollTop = Math.min(scrollPos, maxScroll);
+
+            filterUserList();
+
+            $(".profile-popup-trigger").on("click", function () {
+                var imgSrc = $(this).data("img");
+                $("#modalImage").attr("src", imgSrc);
+                $("#downloadImageLink").attr("href", imgSrc);
+                $("#profileModal").fadeIn();
+            });
+        }
+    });
 }
+
 
 	 function update_last_activity()
 	 {

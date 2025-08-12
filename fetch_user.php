@@ -4,6 +4,10 @@ error_reporting(E_ALL);
 include('database_connection.php');
 session_start();
 
+// Get filter from URL
+$filter = isset($_GET['filter']) ? trim($_GET['filter']) : 'all';
+echo "<script>console.log('Filter value: " . addslashes($filter) . "');</script>";
+// echo "<script>console.log('Filter value: " . (isset($_GET['filter']) ? addslashes($_GET['filter']) : 'NOT SET') . "');</script>";
 // same query logic
 $query = "
 SELECT
@@ -34,10 +38,17 @@ $statement->execute([
 $result = $statement->fetchAll();
 
 foreach($result as $row) {
+    if ($filter === 'groups') {
+        continue; // or break; if you want to stop entirely
+    }
+
     $current_timestamp = strtotime(date("Y-m-d H:i:s") . '- 10 second');
     $current_timestamp = date('Y-m-d H:i:s', $current_timestamp);
     $user_last_activity = fetch_user_last_activity($row['user_id'], $connect);
     $is_online = ($user_last_activity > $current_timestamp);
+    if ($filter === 'online' && !$is_online) {
+        continue; // skip users who are not online
+    }
 
     if ($user_last_activity !== null) {
         $formatted_last_seen = date("d M Y, h:i A", strtotime($user_last_activity));
@@ -46,7 +57,9 @@ foreach($result as $row) {
     }
 
     $unread_count = count_unseen_message($row['user_id'], $_SESSION['user_id'], $connect);
-    // $last_msg_time = $row['last_message_time'] ? date("h:i A", strtotime($row['last_message_time'])) : "";
+    if ($filter === 'unread' && $unread_count <= 0) {
+        continue; // skip this user
+    }// $last_msg_time = $row['last_message_time'] ? date("h:i A", strtotime($row['last_message_time'])) : "";
     $last_msg_time = '';
 if (!empty($row['last_message_time'])) {
     $last_msg_datetime = new DateTime($row['last_message_time']);
